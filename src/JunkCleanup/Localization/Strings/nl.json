@@ -321,7 +321,7 @@
   "disk.clean": "Opruimen",
   "disk.seg.System": "Systeem en overig",
   "disk.seg.Apps": "Apps en app-gegevens",
-  "disk.seg.Caches": "Op te ruimen caches",
+  "disk.seg.Caches": "Caches",
   "disk.seg.Developer": "Ontwikkeltools",
   "disk.seg.Models": "AI-modellen",
   "disk.seg.VirtualMachines": "Virtuele machines",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Vragen voor het opruimen",
   "settings.confirmClean.desc": "Laten zien hoeveel en hoeveel bestanden verdwijnen voordat er iets wordt verwijderd.",
   "target.dev.vmimages.name": "Gedownloade VM-images",
-  "target.dev.vmimages.desc": "Schijfimages die Lima en Colima downloadden voor virtuele machines. Opnieuw gedownload als een nieuwe machine ze nodig heeft."
+  "target.dev.vmimages.desc": "Schijfimages die Lima en Colima downloadden voor virtuele machines. Opnieuw gedownload als een nieuwe machine ze nodig heeft.",
+  "disk.cleanableNow": "{0} nu op te schonen",
+  "disk.nothingNow": "Nu niets op te schonen: de rest is de laatste {0} uur gebruikt of blijft met opzet",
+  "disk.nothingToClean": "Nu niets op te schonen: deze bestanden zijn de laatste {0} uur gebruikt of hun doelen houden ze. Ze worden opschoonbaar naarmate ze ouder worden.",
+  "insight.chromeai.title": "Ingebouwd AI-model van Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, dat Chrome zelf downloadt voor AI-functies en opnieuw downloadt na verwijderen.",
+  "insight.chromeai.confirmTitle": "AI-model van Chrome verwijderen ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup zet ook Chromes eigen beleid zodat het model niet opnieuw wordt gedownload. Chromes lokale AI-functies werken dan niet meer; start Chrome daarna opnieuw.",
+  "insight.chromeai.notRemoved": "Het AI-model van Chrome is niet verwijderd",
+  "space.chromeai.name": "Lokaal AI-model van Chrome",
+  "space.chromeai.desc": "Gemini Nano, dat Chrome downloadt voor zijn AI-functies. Zet ze eerst uit in chrome://settings/ai, anders downloadt Chrome het opnieuw.",
+  "insight.remove": "Verwijder…",
+  "insight.chromeai.removedNoPolicy": "{0} verwijderd. Chrome kan het opnieuw downloaden: zet de AI-functies uit in chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome downloadt het opnieuw zolang de AI-functies aan staan in chrome://settings/ai. Start Chrome daarna opnieuw."
 }

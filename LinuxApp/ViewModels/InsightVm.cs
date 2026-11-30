@@ -4,7 +4,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace JunkCleanup.ViewModels;
 
-public enum InsightAction { None, CopyCommand, OpenUrl }
+public enum InsightAction
+{
+    None,
+    CopyCommand,
+    OpenUrl,
+    /// <summary>Removes Chrome's on-device AI model (the payload is its folder) and keeps Chrome from downloading it again.</summary>
+    RemoveChromeAI,
+}
 
 /// <summary>A non-destructive observation about the disk (the system journal, package caches…) with an optional hint.</summary>
 public sealed partial class InsightVm : ObservableObject
@@ -38,16 +45,25 @@ public sealed partial class InsightVm : ObservableObject
     {
         InsightAction.CopyCommand => Loc["insight.copyCommand"],
         InsightAction.OpenUrl => Loc["insight.open"],
+        InsightAction.RemoveChromeAI => Loc["insight.remove"],
         _ => string.Empty,
     };
     public bool HasAction => Action != InsightAction.None;
-    public string ActionGlyph => Action == InsightAction.CopyCommand ? "ContentCopy" : "OpenInNew";
+    public string ActionGlyph => Action switch
+    {
+        InsightAction.CopyCommand => "ContentCopy",
+        InsightAction.RemoveChromeAI => "TrashCanOutline",
+        _ => "OpenInNew",
+    };
 
     [ObservableProperty] private bool _copied;
 }
 
 public static class InsightScanner
 {
+    /// <summary>Where Chrome keeps its on-device AI model (Gemini Nano).</summary>
+    public static string ChromeModelFolder => Path.Combine(PathResolver.ConfigHome, "google-chrome", "OptGuideOnDeviceModel");
+
     private const long Threshold = 256L * 1024 * 1024;
 
     /// <summary>Cheap checks only: folder sizes are bounded by a time budget.</summary>
@@ -76,6 +92,12 @@ public static class InsightScanner
                 break;
             }
         }
+
+        // Chrome's on-device AI (Gemini Nano): about 4 GB that Chrome downloads by itself.
+        var chromeModel = ChromeModelFolder;
+        var chromeBytes = DirectorySize(chromeModel, TimeSpan.FromSeconds(2));
+        if (chromeBytes >= 512L * 1024 * 1024)
+            list.Add(new InsightVm("chromeai", "CreationOutline", chromeBytes, InsightAction.RemoveChromeAI, chromeModel));
 
         var (trashBytes, _) = RecycleBinNative.Query();
         if (trashBytes > Threshold)

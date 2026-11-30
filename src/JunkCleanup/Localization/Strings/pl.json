@@ -321,7 +321,7 @@
   "disk.clean": "Wyczyść",
   "disk.seg.System": "System i inne",
   "disk.seg.Apps": "Aplikacje i ich dane",
-  "disk.seg.Caches": "Pamięć podręczna do wyczyszczenia",
+  "disk.seg.Caches": "Pamięć podręczna",
   "disk.seg.Developer": "Narzędzia programistyczne",
   "disk.seg.Models": "Modele AI",
   "disk.seg.VirtualMachines": "Maszyny wirtualne",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Pytaj przed czyszczeniem",
   "settings.confirmClean.desc": "Pokaż, ile i ile plików zniknie, zanim cokolwiek zostanie usunięte.",
   "target.dev.vmimages.name": "Pobrane obrazy maszyn wirtualnych",
-  "target.dev.vmimages.desc": "Obrazy dysków pobrane przez Lima i Colima do tworzenia maszyn wirtualnych. Pobierane ponownie, gdy nowa maszyna ich potrzebuje."
+  "target.dev.vmimages.desc": "Obrazy dysków pobrane przez Lima i Colima do tworzenia maszyn wirtualnych. Pobierane ponownie, gdy nowa maszyna ich potrzebuje.",
+  "disk.cleanableNow": "{0} można wyczyścić teraz",
+  "disk.nothingNow": "Teraz nic do wyczyszczenia: reszta była używana w ostatnich {0} godz. lub zostaje celowo",
+  "disk.nothingToClean": "Teraz nic do wyczyszczenia: te pliki były używane w ostatnich {0} godzinach albo ich cele je zatrzymują. Z wiekiem będzie można je wyczyścić.",
+  "insight.chromeai.title": "Wbudowany model AI Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, który Chrome sam pobiera dla funkcji AI i pobiera ponownie po usunięciu.",
+  "insight.chromeai.confirmTitle": "Usunąć model AI Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup ustawi też własną zasadę Chrome, by nie pobierał modelu ponownie. Lokalne funkcje AI Chrome przestaną działać; potem uruchom Chrome ponownie.",
+  "insight.chromeai.notRemoved": "Model AI Chrome nie został usunięty",
+  "space.chromeai.name": "Lokalny model AI Chrome",
+  "space.chromeai.desc": "Gemini Nano, który Chrome pobiera dla wbudowanych funkcji AI. Najpierw wyłącz je w chrome://settings/ai, inaczej Chrome pobierze go ponownie.",
+  "insight.remove": "Usuń…",
+  "insight.chromeai.removedNoPolicy": "Usunięto {0}. Chrome może pobrać go ponownie: wyłącz funkcje AI w chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome pobierze go ponownie, jeśli funkcje AI w chrome://settings/ai są włączone. Potem uruchom Chrome ponownie."
 }

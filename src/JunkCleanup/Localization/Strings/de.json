@@ -321,7 +321,7 @@
   "disk.clean": "Bereinigen",
   "disk.seg.System": "System und Sonstiges",
   "disk.seg.Apps": "Apps und App-Daten",
-  "disk.seg.Caches": "Bereinigbare Caches",
+  "disk.seg.Caches": "Caches",
   "disk.seg.Developer": "Entwicklerwerkzeuge",
   "disk.seg.Models": "KI-Modelle",
   "disk.seg.VirtualMachines": "Virtuelle Maschinen",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Vor dem Bereinigen fragen",
   "settings.confirmClean.desc": "Zeigen, wie viel und wie viele Dateien entfernt werden, bevor etwas gelöscht wird.",
   "target.dev.vmimages.name": "Heruntergeladene VM-Abbilder",
-  "target.dev.vmimages.desc": "Festplattenabbilder, die Lima und Colima für virtuelle Maschinen geladen haben. Werden für eine neue Maschine erneut geladen."
+  "target.dev.vmimages.desc": "Festplattenabbilder, die Lima und Colima für virtuelle Maschinen geladen haben. Werden für eine neue Maschine erneut geladen.",
+  "disk.cleanableNow": "{0} jetzt bereinigbar",
+  "disk.nothingNow": "Jetzt nichts zu bereinigen: der Rest wurde in den letzten {0} Std. benutzt oder bleibt absichtlich",
+  "disk.nothingToClean": "Jetzt nichts zu bereinigen: diese Dateien wurden in den letzten {0} Stunden benutzt oder ihre Ziele behalten sie. Mit dem Alter werden sie bereinigbar.",
+  "insight.chromeai.title": "Chromes eingebautes KI-Modell",
+  "insight.chromeai.detail": "{0}: Gemini Nano, das Chrome selbst für seine KI-Funktionen lädt und nach dem Löschen erneut lädt.",
+  "insight.chromeai.confirmTitle": "Chromes KI-Modell entfernen ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup setzt auch Chromes eigene Richtlinie, damit es das Modell nicht erneut lädt. Chromes lokale KI-Funktionen funktionieren dann nicht mehr; starte Chrome danach neu.",
+  "insight.chromeai.notRemoved": "Chromes KI-Modell wurde nicht entfernt",
+  "space.chromeai.name": "Chromes KI-Modell auf dem Gerät",
+  "space.chromeai.desc": "Gemini Nano, das Chrome für seine KI-Funktionen lädt. Schalte sie zuerst unter chrome://settings/ai aus, sonst lädt Chrome es erneut.",
+  "insight.remove": "Entfernen…",
+  "insight.chromeai.removedNoPolicy": "{0} entfernt. Chrome lädt es eventuell erneut: schalte seine KI-Funktionen unter chrome://settings/ai aus.",
+  "insight.chromeai.confirmBodyPlain": "Chrome lädt es erneut, solange seine KI-Funktionen unter chrome://settings/ai an sind. Starte Chrome danach neu."
 }

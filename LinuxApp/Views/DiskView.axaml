@@ -28,14 +28,18 @@
                             <mi:MaterialIcon Kind="ShieldCheckOutline" Width="13" Height="13" Foreground="{DynamicResource Brush.Success}" />
                             <TextBlock Text="{Binding SafeText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success}" />
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,5,0,0" IsVisible="{Binding HasCleanNow}">
+                            <mi:MaterialIcon Kind="ShieldCheckOutline" Width="13" Height="13" Foreground="{DynamicResource Brush.Success}" />
+                            <TextBlock Text="{Binding CleanNowText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success}" TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="110" Margin="0,0,12,0">
                         <c:CounterText Bytes="{Binding Bytes}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
                         <c:SmoothBar Value="{Binding Share}" Fill="{Binding Brush}" Track="{DynamicResource Brush.Track}" Height="5" Margin="0,7,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
-                        <Button Classes="ghost" Padding="10,6" FontSize="12" IsVisible="{Binding IsCleanable}"
-                                Command="{Binding $parent[UserControl].DataContext.CleanCommand}">
+                        <Button Classes="ghost" Padding="10,6" FontSize="12" IsVisible="{Binding ShowClean}"
+                                Command="{Binding $parent[UserControl].DataContext.CleanCommand}" CommandParameter="{Binding}">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <mi:MaterialIcon Kind="Broom" Width="14" Height="14" />
                                 <TextBlock Text="{loc:Str disk.clean}" />

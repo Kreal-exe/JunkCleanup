@@ -518,7 +518,8 @@ static const CGFloat CCWindowMinWidth = 760, CCWindowMinHeight = 460;
 - (void)refresh {
     CCModel *m = M();
     _diskName.stringValue = m.diskName;
-    _diskFree.stringValue = LF(@"disk.free", CCFormatBytes(m.diskFree));
+    _diskFree.stringValue = m.diskPurgeable >= 1000000000LL ? LF(@"disk.freePurgeable", CCFormatBytes(m.diskFree), CCFormatBytes(m.diskPurgeable))
+                                                              : LF(@"disk.free", CCFormatBytes(m.diskFree));
     _diskText.stringValue = LF(@"disk.used", CCFormatBytes(m.diskUsed), CCFormatBytes(m.diskTotal));
     _diskBar.value = m.diskTotal > 0 ? (double)m.diskUsed / m.diskTotal : 0;
     _lifetime.stringValue = LF(@"disk.lifetime", CCFormatBytes(m.lifetimeFreed));

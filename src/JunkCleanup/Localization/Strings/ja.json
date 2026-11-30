@@ -321,7 +321,7 @@
   "disk.clean": "クリーン",
   "disk.seg.System": "システムとその他",
   "disk.seg.Apps": "アプリとアプリデータ",
-  "disk.seg.Caches": "クリーンできるキャッシュ",
+  "disk.seg.Caches": "キャッシュ",
   "disk.seg.Developer": "開発ツール",
   "disk.seg.Models": "AI モデル",
   "disk.seg.VirtualMachines": "仮想マシン",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "クリーン前に確認",
   "settings.confirmClean.desc": "削除する前に、容量とファイル数を表示します。",
   "target.dev.vmimages.name": "ダウンロード済みの VM イメージ",
-  "target.dev.vmimages.desc": "Lima と Colima が仮想マシン作成のためにダウンロードしたディスクイメージ。新しいマシンが必要とするときに再ダウンロードされます。"
+  "target.dev.vmimages.desc": "Lima と Colima が仮想マシン作成のためにダウンロードしたディスクイメージ。新しいマシンが必要とするときに再ダウンロードされます。",
+  "disk.cleanableNow": "今すぐ {0} を消去できます",
+  "disk.nothingNow": "今は消去するものがありません：残りは過去 {0} 時間以内に使われたか、意図的に残されています",
+  "disk.nothingToClean": "今は消去するものがありません：これらのファイルは過去 {0} 時間以内に使われたか、ターゲットが保持しています。古くなると消去できるようになります。",
+  "insight.chromeai.title": "Chrome 内蔵 AI モデル",
+  "insight.chromeai.detail": "{0}：Chrome が AI 機能のために自動でダウンロードし、削除しても再ダウンロードする Gemini Nano。",
+  "insight.chromeai.confirmTitle": "Chrome の AI モデル（{0}）を削除しますか？",
+  "insight.chromeai.confirmBody": "JunkCleanup は Chrome 自身のポリシーも設定し、モデルを再ダウンロードしないようにします。Chrome のオンデバイス AI 機能は使えなくなります。その後 Chrome を再起動してください。",
+  "insight.chromeai.notRemoved": "Chrome の AI モデルは削除されませんでした",
+  "space.chromeai.name": "Chrome のオンデバイス AI モデル",
+  "space.chromeai.desc": "Chrome が内蔵 AI 機能のためにダウンロードする Gemini Nano。先に chrome://settings/ai でオフにしないと、Chrome が再ダウンロードします。",
+  "insight.remove": "削除…",
+  "insight.chromeai.removedNoPolicy": "{0} を削除しました。Chrome が再ダウンロードする場合があります：chrome://settings/ai で AI 機能をオフにしてください。",
+  "insight.chromeai.confirmBodyPlain": "chrome://settings/ai で AI 機能がオンのままだと Chrome が再ダウンロードします。その後 Chrome を再起動してください。"
 }

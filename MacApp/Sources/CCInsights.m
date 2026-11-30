@@ -97,9 +97,79 @@ static long long AppleIntelligenceBytes(NSString *folder) {
     return total;
 }
 
+/// The wallpaper store (macOS 14+): a property list whose choices carry their configuration as an embedded property list.
+static NSString *WallpaperStore(void) {
+    return [CCHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/com.apple.wallpaper/Store/Index.plist"];
+}
+
+static void CollectAssetIds(id node, NSMutableSet<NSString *> *ids) {
+    if ([node isKindOfClass:NSDictionary.class]) {
+        for (id key in node) {
+            id value = node[key];
+            if ([key isEqual:@"assetID"] && [value isKindOfClass:NSString.class]) [ids addObject:value];
+            else CollectAssetIds(value, ids);
+        }
+    } else if ([node isKindOfClass:NSArray.class]) {
+        for (id value in node) CollectAssetIds(value, ids);
+    } else if ([node isKindOfClass:NSData.class]) {
+        id inner = [NSPropertyListSerialization propertyListWithData:node options:0 format:NULL error:nil];
+        if (inner) CollectAssetIds(inner, ids);
+    }
+}
+
+static NSSet<NSString *> *AssetIdsIn(NSString *store) {
+    NSMutableSet *ids = [NSMutableSet set];
+    NSData *data = [NSData dataWithContentsOfFile:store];
+    id plist = data ? [NSPropertyListSerialization propertyListWithData:data options:0 format:NULL error:nil] : nil;
+    if (plist) CollectAssetIds(plist, ids);
+    return ids;
+}
+
 @implementation CCInsights
 
 + (long long)appleIntelligenceBytesInFolder:(NSString *)folder { return AppleIntelligenceBytes(folder); }
+
++ (NSString *)chromeModelFolder {
+    return [CCHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/Google/Chrome/OptGuideOnDeviceModel"];
+}
+
++ (NSString *)aerialFolder { return @"/Library/Application Support/com.apple.idleassetsd/Customer"; }
+
++ (BOOL)aerialShuffleIn:(NSString *)wallpaperStore {
+    for (NSString *asset in AssetIdsIn(wallpaperStore))
+        if ([asset hasPrefix:@"shuffle-"]) return YES;
+    return NO;
+}
+
++ (NSSet<NSString *> *)aerialsInUse {
+    NSMutableSet *inUse = [AssetIdsIn(WallpaperStore()) mutableCopy];
+    // The video on screen now; with a shuffle it is the only one named anywhere.
+    NSString *shown = [[NSUserDefaults alloc] initWithSuiteName:@"com.apple.wallpaper"].dictionaryRepresentation[@"SystemWallpaperURL"];
+    if ([shown isKindOfClass:NSString.class]) {
+        NSString *path = [NSURL URLWithString:shown].path;
+        if (path.length) [inUse addObject:path.lastPathComponent.stringByDeletingPathExtension];
+    }
+    return inUse;
+}
+
++ (NSArray<NSString *> *)aerialVideosIn:(NSString *)folder keeping:(NSSet<NSString *> *)inUse {
+    NSMutableSet *keep = [NSMutableSet set];
+    for (NSString *name in inUse) [keep addObject:name.uppercaseString];
+    NSMutableArray *found = [NSMutableArray array];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    for (NSString *quality in [fm contentsOfDirectoryAtPath:folder error:nil]) {
+        NSString *dir = [folder stringByAppendingPathComponent:quality];
+        struct stat st;
+        if (lstat(dir.fileSystemRepresentation, &st) != 0 || !S_ISDIR(st.st_mode)) continue;
+        for (NSString *name in [fm contentsOfDirectoryAtPath:dir error:nil]) {
+            if (![name.pathExtension.lowercaseString isEqualToString:@"mov"]) continue;
+            if ([keep containsObject:name.stringByDeletingPathExtension.uppercaseString]) continue;
+            NSString *path = [dir stringByAppendingPathComponent:name];
+            if (lstat(path.fileSystemRepresentation, &st) == 0 && S_ISREG(st.st_mode)) [found addObject:path];
+        }
+    }
+    return found;
+}
 
 + (NSArray<CCInsight *> *)scanWithTrashTargetEnabled:(BOOL)trashTargetEnabled {
     NSMutableArray<CCInsight *> *found = [NSMutableArray array];
@@ -116,15 +186,41 @@ static long long AppleIntelligenceBytes(NSString *folder) {
     NSUInteger snapshotCount = 0;
     for (NSString *line in [snapshots componentsSeparatedByString:@"\n"])
         if ([line containsString:@"com.apple.TimeMachine"]) snapshotCount++;
-    if (important - available >= GB) {
+
+    // Aerial videos: macOS marks them purgeable, so Finder counts them as available, yet it keeps every one the wallpaper
+    // or the screen saver may show. With "Shuffle all Aerials" that is all of them, tens of gigabytes, never freed.
+    long long purgeable = MAX(0, important - available);
+    NSArray<NSString *> *aerials = [self aerialVideosIn:[self aerialFolder] keeping:[self aerialsInUse]];
+    long long aerialBytes = 0;
+    for (NSString *path in aerials) {
+        struct stat st;
+        if (lstat(path.fileSystemRepresentation, &st) == 0) aerialBytes += (long long)st.st_blocks * 512;
+    }
+    if (aerialBytes >= GB) {
+        BOOL shuffle = [self aerialShuffleIn:WallpaperStore()];
+        CCInsight *i = shuffle
+            ? Make(@"aerialshuffle", @"photo.on.rectangle", aerialBytes, CCInsightActionOpenURL,
+                   @"x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")
+            : Make(@"aerials", @"photo.on.rectangle", aerialBytes, CCInsightActionRemoveAerials, nil);
+        i.extra = @[ CCFormatCount((long long)aerials.count) ];
+        [found addObject:i];
+        // What the Aerials explain is not shown twice.
+        purgeable = MAX(0, purgeable - aerialBytes);
+    }
+    if (purgeable >= GB) {
         CCInsight *i = snapshotCount
-            ? Make(@"snapshots", @"clock.arrow.circlepath", important - available, CCInsightActionCopyCommand,
+            ? Make(@"snapshots", @"clock.arrow.circlepath", purgeable, CCInsightActionCopyCommand,
                    @"tmutil thinlocalsnapshots / 999999999999 4")
-            : Make(@"purgeable", @"icloud", important - available, CCInsightActionOpenURL,
+            : Make(@"purgeable", @"icloud", purgeable, CCInsightActionOpenURL,
                    @"x-apple.systempreferences:com.apple.settings.Storage");
         i.extra = @[ CCFormatCount((long long)snapshotCount) ];
         [found addObject:i];
     }
+
+    // Chrome's on-device AI (Gemini Nano): about 4 GB that Chrome downloads by itself and downloads again when deleted,
+    // unless its GenAILocalFoundationalModelSettings policy says not to.
+    long long chromeModel = FolderSize([self chromeModelFolder], NULL);
+    if (chromeModel >= GB / 2) [found addObject:Make(@"chromeai", @"sparkles", chromeModel, CCInsightActionRemoveChromeAI, nil)];
 
     // The sleep image is the macOS hiberfil.sys; swap files are its page file.
     // Since Catalina they live on the VM volume; older systems kept them in /private/var/vm.

@@ -348,7 +348,10 @@ static BOOL IsCleanable(CCSpaceEntry *e) { return [e.identifier isEqualToString:
     [M() addFreed:freed];
     if (trash || !self.report) return;
     CCVolume *volume = [CCVolume volumeAtPath:_selectedVolume.path];
-    if (volume) self.report.free = volume.free;
+    if (volume) {
+        self.report.free = volume.free;
+        self.report.purgeable = volume.purgeable;
+    }
 }
 
 // ───────────── uninstalling an app ─────────────
@@ -646,6 +649,17 @@ static BOOL IsCleanable(CCSpaceEntry *e) { return [e.identifier isEqualToString:
     for (CCSpaceEntry *p in [CCDiskModel safePartsOf:e]) safe += p.bytes;
     _safe.stringValue = LF(@"disk.safe", CCFormatBytes(safe));
     _safeRow.hidden = e.children.count == 0 || safe == 0;
+    if (IsCleanable(e)) {
+        // The folders hold more than a clean takes (files used lately, targets kept on purpose): the row says what
+        // Clean frees now, and offers no Clean that would free nothing.
+        CCModel *m = M();
+        BOOL known = m.resultsFresh;
+        long long now = known ? [m cleanableNowFor:[e.identifier isEqualToString:@"caches"] ? nil : e.targetId] : 0;
+        _clean.hidden = m.cleaning || (known && now == 0);
+        _safe.stringValue = !known ? @"" : now > 0 ? LF(@"disk.cleanableNow", CCFormatBytes(now))
+                                                    : LF(@"disk.nothingNow", CCFormatDecimal(m.settings.skipRecentHours));
+        _safeRow.hidden = !known || (now == 0 && e.bytes == 0);
+    }
     _bytes.bytes = e.bytes;
     _bar.value = report.used > 0 ? MIN(1, (double)e.bytes / report.used) : 0;
     _reveal.toolTip = L(@"details.reveal");
@@ -960,7 +974,9 @@ static BOOL IsCleanable(CCSpaceEntry *e) { return [e.identifier isEqualToString:
     _subtitle.stringValue = r ? LF(@"disk.subtitle", r.volumeName, CCFormatBytes(r.used), CCFormatBytes(r.total)) : L(@"disk.subtitle.none");
     _analyze.title = analyzing ? L(@"dash.stop") : r ? L(@"disk.reanalyze") : L(@"disk.analyze");
     _analyze.symbol = analyzing ? @"stop" : @"chart.pie";
-    _free.stringValue = r ? LF(@"disk.free", CCFormatBytes(r.free)) : @"";
+    _free.stringValue = !r ? @"" : r.purgeable >= 1000000000LL ? LF(@"disk.freePurgeable", CCFormatBytes(r.free), CCFormatBytes(r.purgeable))
+                                                               : LF(@"disk.free", CCFormatBytes(r.free));
+    _free.toolTip = r && r.purgeable >= 1000000000LL ? L(@"disk.purgeable.tip") : nil;
 
     NSArray<CCVolume *> *volumes = d.volumes;
     NSMutableArray<NSString *> *driveNames = [NSMutableArray array];
@@ -995,7 +1011,7 @@ static BOOL IsCleanable(CCSpaceEntry *e) { return [e.identifier isEqualToString:
     _status.stringValue = d.statusText;
     _spinner.hidden = !analyzing;
     CCModel *m = M();
-    long long cleanable = m.hasResults && !m.scanning ? m.diskCleanableBytes : 0;
+    long long cleanable = m.resultsFresh ? m.diskCleanableBytes : 0;
     _safeText.stringValue = LF(@"disk.cleanable", CCFormatBytes(cleanable));
     _safeGroup.hidden = !r || analyzing || cleanable == 0 || m.cleaning;
 

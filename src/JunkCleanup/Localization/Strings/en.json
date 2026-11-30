@@ -321,7 +321,7 @@
   "disk.clean": "Clean",
   "disk.seg.System": "System and other",
   "disk.seg.Apps": "Apps and app data",
-  "disk.seg.Caches": "Cleanable caches",
+  "disk.seg.Caches": "Caches",
   "disk.seg.Developer": "Developer tools",
   "disk.seg.Models": "AI models",
   "disk.seg.VirtualMachines": "Virtual machines",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Ask before cleaning",
   "settings.confirmClean.desc": "Show how much and how many files will go before anything is removed.",
   "target.dev.vmimages.name": "VM image downloads",
-  "target.dev.vmimages.desc": "Disk images Lima and Colima downloaded to create virtual machines. Downloaded again when a new machine needs one."
+  "target.dev.vmimages.desc": "Disk images Lima and Colima downloaded to create virtual machines. Downloaded again when a new machine needs one.",
+  "disk.cleanableNow": "{0} can be cleaned now",
+  "disk.nothingNow": "Nothing to clean now: the rest was used in the last {0} h or is kept on purpose",
+  "disk.nothingToClean": "Nothing to clean right now: these files were used in the last {0} hours or their targets keep them. They become cleanable as they age.",
+  "insight.chromeai.title": "Chrome's built-in AI model",
+  "insight.chromeai.detail": "{0}: Gemini Nano, which Chrome downloads by itself for its AI features and downloads again when deleted.",
+  "insight.chromeai.confirmTitle": "Remove Chrome's AI model ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup also sets Chrome's own policy so it does not download the model again. Chrome's on-device AI features stop working; restart Chrome afterwards.",
+  "insight.chromeai.notRemoved": "Chrome's AI model was not removed",
+  "space.chromeai.name": "Chrome's on-device AI model",
+  "space.chromeai.desc": "Gemini Nano, which Chrome downloads for its built-in AI features. Turn them off in chrome://settings/ai first, or Chrome downloads it again.",
+  "insight.remove": "Remove…",
+  "insight.chromeai.removedNoPolicy": "Removed {0}. Chrome may download it again: turn off its AI features in chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome downloads it again unless its AI features are off in chrome://settings/ai. Restart Chrome afterwards."
 }

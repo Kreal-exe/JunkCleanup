@@ -210,7 +210,11 @@ NSString *CCSpaceRiskName(CCSpaceRisk risk);
 @interface CCSpaceReport : NSObject
 @property (nonatomic, copy) NSString *volumeName;
 @property (nonatomic) long long total;
+/// Really free: what a write can take now. Purgeable space is not in it.
 @property (nonatomic) long long free;
+/// What macOS counts as available on top of the free space (APFS purgeable files: Aerial videos, iCloud copies, local
+/// snapshots). Finder adds it to "available", yet macOS frees it only when it decides to, often never.
+@property (nonatomic) long long purgeable;
 @property (nonatomic, readonly) long long used;
 @property (nonatomic, readonly) NSMutableArray<CCSpaceEntry *> *items;
 /// Bytes per band; System also holds what is used but was not measured.
@@ -219,6 +223,9 @@ NSString *CCSpaceRiskName(CCSpaceRisk risk);
 @property (nonatomic, readonly) long long measured;
 @end
 
+/// Free and purgeable space from a volume's resource values (total, available, available for important usage).
+void CCVolumeSpace(NSDictionary<NSURLResourceKey, id> *values, long long *free, long long *purgeable);
+
 /// A disk the Disk page can map: the startup disk or a mounted local drive.
 @interface CCVolume : NSObject
 /// Where it is mounted ("/", "/Volumes/980PRO").
@@ -226,7 +233,8 @@ NSString *CCSpaceRiskName(CCSpaceRisk risk);
 @property (nonatomic, copy, readonly) NSString *name;
 /// The file system ("apfs", "exfat", "msdos"…).
 @property (nonatomic, copy, readonly) NSString *format;
-@property (nonatomic, readonly) long long total, free;
+/// free is the really free space; purgeable is what macOS also calls available (see CCSpaceReport).
+@property (nonatomic, readonly) long long total, free, purgeable;
 /// It holds the home folder.
 @property (nonatomic, readonly) BOOL isHome;
 /// exFAT or FAT: no journal, snapshots or index of their own, and every file takes whole clusters.

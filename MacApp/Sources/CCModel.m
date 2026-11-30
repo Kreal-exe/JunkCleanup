@@ -1,5 +1,6 @@
 #import "CCModel.h"
 #import <Cocoa/Cocoa.h>
+#include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/mount.h>
 #include <unistd.h>
@@ -166,7 +167,7 @@ static BOOL HasFullDiskAccess(void) {
 @property (nonatomic, strong, readwrite) CCTargetItem *detailsTarget;
 @property (nonatomic, readwrite) BOOL scanning, hasResults, nothingFound, overlayVisible, cleaning, cleanDone, cleanStopping, hasFullDiskAccess;
 @property (nonatomic, readwrite) NSString *statusText, *currentTargetName, *cleanCurrent, *cleanSummary, *diskName;
-@property (nonatomic, readwrite) long long displayBytes, foundBytes, selectedBytes, diskUsed, diskTotal, diskFree, lifetimeFreed, cleanFreed;
+@property (nonatomic, readwrite) long long displayBytes, foundBytes, selectedBytes, diskUsed, diskTotal, diskFree, diskPurgeable, lifetimeFreed, cleanFreed;
 @property (nonatomic, readwrite) long long trashBytes;
 @property (nonatomic, readwrite) NSInteger selectedCount, presentCount;
 @property (nonatomic, readwrite) double ringAngle, cleanProgress;
@@ -183,6 +184,9 @@ static BOOL HasFullDiskAccess(void) {
     CCCancelToken *_cleanToken;
     /// A Disk page Clean waiting for the scan it started: the targets to offer (empty: all the Disk page counts).
     NSArray<NSString *> *_pendingDiskClean;
+    /// A clean ran since the last scan: what the scan found is history (cleaned, or kept as too recent), and what has
+    /// aged past the age filter since is not in it. The Disk page's Clean scans again first.
+    BOOL _resultsStale;
     /// Bytes found so far per target while scanning, so the counter only adds up selected targets.
     NSMutableDictionary<NSString *, NSNumber *> *_liveBytes;
     NSString *(^_status)(void);
@@ -311,12 +315,21 @@ static BOOL HasFullDiskAccess(void) {
     return sum;
 }
 
+- (BOOL)resultsFresh { return self.hasResults && !self.scanning && !_resultsStale; }
+
+- (long long)cleanableNowFor:(NSString *)targetId {
+    if (!targetId) return self.diskCleanableBytes;
+    CCTargetItem *t = [self itemWithId:targetId];
+    return t && t.isPresent && t.lastResult && !t.hasLeftovers && [self hasSomething:t] && !t.isTrash ? t.bytes : 0;
+}
+
 - (void)cleanFromDisk:(NSString *)targetId {
     if (self.cleaning) return;
-    self.page = CCPageTargets;
     CCTargetItem *item = targetId ? [self itemWithId:targetId] : nil;
     if (item && !item.isPresent) [item refreshPresence];
-    if (self.scanning || !self.hasResults || (item && !item.lastResult)) {
+    // The Disk page measured the folders now; the cleaner's numbers must be as new, or Clean offers what is already gone.
+    if (self.scanning || !self.resultsFresh || (item && !item.lastResult)) {
+        self.page = CCPageTargets;
         _pendingDiskClean = targetId ? @[ targetId ] : @[];
         if (!self.scanning) [self startScan];
         return;
@@ -329,7 +342,16 @@ static BOOL HasFullDiskAccess(void) {
     }
     [self recalc];
     [self changed];
-    if (offer.count) [self cleanItems:offer];
+    if (offer.count == 0) {
+        // What the Disk page measured is in use: files changed within the age filter, or kept by a target's rules.
+        // Say so where the button was pressed instead of opening a page that shows nothing to clean.
+        [NSNotificationCenter.defaultCenter postNotificationName:CCModelToastNotification object:self userInfo:@{
+            @"symbol": @"info.circle", @"text": LF(@"disk.nothingToClean", CCFormatDecimal(self.settings.skipRecentHours)),
+        }];
+        return;
+    }
+    self.page = CCPageTargets;
+    [self cleanItems:offer];
 }
 
 - (void)rebuildCategories {
@@ -534,6 +556,7 @@ static BOOL HasFullDiskAccess(void) {
         if (t.state == CCTargetScanning) t.state = CCTargetIdle;
     [self recalc];
     self.hasResults = !cancelled;
+    if (!cancelled) _resultsStale = NO;
     self.nothingFound = !cancelled && self.foundBytes == 0;
     if (cancelled) {
         [self setStatus:^NSString *{ return L(@"dash.cancelled"); }];
@@ -641,6 +664,7 @@ static BOOL HasFullDiskAccess(void) {
     [self saveSettings];
     self.cleaning = NO;
     self.cleanDone = YES;
+    _resultsStale = YES;
     [self recalc];
     [self refreshDisk];
     long long freed = report.bytesFreed;
@@ -806,9 +830,11 @@ static BOOL HasFullDiskAccess(void) {
     NSDictionary *v = [home resourceValuesForKeys:@[ NSURLVolumeTotalCapacityKey, NSURLVolumeAvailableCapacityForImportantUsageKey,
                                                      NSURLVolumeAvailableCapacityKey, NSURLVolumeLocalizedNameKey ] error:nil];
     long long total = [v[NSURLVolumeTotalCapacityKey] longLongValue];
-    long long available = [v[NSURLVolumeAvailableCapacityForImportantUsageKey] longLongValue] ?: [v[NSURLVolumeAvailableCapacityKey] longLongValue];
+    long long available = 0, purgeable = 0;
+    CCVolumeSpace(v, &available, &purgeable);
     self.diskTotal = total;
     self.diskFree = available;
+    self.diskPurgeable = purgeable;
     self.diskUsed = MAX(0, total - available);
     if ([v[NSURLVolumeLocalizedNameKey] length]) self.diskName = v[NSURLVolumeLocalizedNameKey];
     [self changed];
@@ -867,7 +893,93 @@ static BOOL HasFullDiskAccess(void) {
                                                         userInfo:@{ @"symbol": @"doc.on.doc", @"text": LF(@"insight.copied", insight.payload) }];
     } else if (insight.action == CCInsightActionOpenURL && insight.payload) {
         [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:insight.payload]];
+    } else if (insight.action == CCInsightActionRemoveAerials) {
+        [self removeAerials];
+    } else if (insight.action == CCInsightActionRemoveChromeAI) {
+        [self removeChromeModel:insight.bytes];
     }
+}
+
+/// Chrome's own policy (GenAILocalFoundationalModelSettings = 1: do not download the model) keeps it from coming back;
+/// set in Chrome's preference domain, where Chrome on macOS reads its policies. Then the folder goes.
+- (void)removeChromeModel:(long long)bytes {
+    void (^go)(void) = ^{
+        CFPreferencesSetAppValue(CFSTR("GenAILocalFoundationalModelSettings"), (__bridge CFNumberRef)@1, CFSTR("com.google.Chrome"));
+        CFPreferencesAppSynchronize(CFSTR("com.google.Chrome"));
+        NSString *folder = [CCInsights chromeModelFolder];
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            BOOL removed = [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (removed) [self addFreed:bytes];
+                [NSNotificationCenter.defaultCenter postNotificationName:CCModelToastNotification object:self userInfo:@{
+                    @"symbol": removed ? @"checkmark" : @"exclamationmark.triangle",
+                    @"text": removed ? LF(@"toast.freed", CCFormatBytes(bytes)) : L(@"insight.chromeai.notRemoved"),
+                }];
+                [self refreshInsights];
+            });
+        });
+    };
+    if (!self.confirm) {
+        go();
+        return;
+    }
+    self.confirmSymbol = @"sparkles";
+    self.confirm(LF(@"insight.chromeai.confirmTitle", CCFormatBytes(bytes)), L(@"insight.chromeai.confirmBody"),
+                 L(@"insight.aerials.remove"), YES, ^(BOOL ok) {
+        if (ok) go();
+    });
+}
+
+/// The Aerial videos belong to root: one administrator prompt (macOS's own) removes those not in use.
+- (void)removeAerials {
+    NSString *folder = [CCInsights aerialFolder];
+    NSArray<NSString *> *videos = [CCInsights aerialVideosIn:folder keeping:[CCInsights aerialsInUse]];
+    if (videos.count == 0) return;
+    long long bytes = 0;
+    for (NSString *path in videos) {
+        struct stat st;
+        if (lstat(path.fileSystemRepresentation, &st) == 0) bytes += (long long)st.st_blocks * 512;
+    }
+    void (^go)(void) = ^{
+        // Each path is quoted for the shell, then the whole command for AppleScript.
+        NSMutableString *command = [NSMutableString stringWithString:@"/bin/rm -f --"];
+        for (NSString *path in videos)
+            [command appendFormat:@" '%@'", [path stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"]];
+        NSString *quoted = [[command stringByReplacingOccurrencesOfString:@"\\" withString:@"\\\\"]
+                            stringByReplacingOccurrencesOfString:@"\"" withString:@"\\\""];
+        NSString *script = [NSString stringWithFormat:@"do shell script \"%@\" with administrator privileges", quoted];
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            NSTask *task = [NSTask new];
+            task.executableURL = [NSURL fileURLWithPath:@"/usr/bin/osascript"];
+            task.arguments = @[ @"-e", script ];
+            task.standardOutput = task.standardError = [NSFileHandle fileHandleWithNullDevice];
+            BOOL ran = [task launchAndReturnError:nil];
+            if (ran) [task waitUntilExit];
+            long long left = 0;
+            for (NSString *path in videos) {
+                struct stat st;
+                if (lstat(path.fileSystemRepresentation, &st) == 0) left += (long long)st.st_blocks * 512;
+            }
+            long long freed = MAX(0, bytes - left);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (freed > 0) [self addFreed:freed];
+                [NSNotificationCenter.defaultCenter postNotificationName:CCModelToastNotification object:self userInfo:@{
+                    @"symbol": freed > 0 ? @"checkmark" : @"exclamationmark.triangle",
+                    @"text": freed > 0 ? LF(@"toast.freed", CCFormatBytes(freed)) : L(@"insight.aerials.notRemoved"),
+                }];
+                [self refreshInsights];
+            });
+        });
+    };
+    if (!self.confirm) {
+        go();
+        return;
+    }
+    self.confirmSymbol = @"photo.on.rectangle";
+    self.confirm(LF(@"insight.aerials.confirmTitle", CCFormatBytes(bytes)), LF(@"insight.aerials.confirmBody", CCFormatCount((long long)videos.count)),
+                 L(@"insight.aerials.remove"), YES, ^(BOOL ok) {
+        if (ok) go();
+    });
 }
 
 - (BOOL)canTerminate:(CCStuckProcess *)process {

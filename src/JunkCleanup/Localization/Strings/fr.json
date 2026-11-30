@@ -321,7 +321,7 @@
   "disk.clean": "Nettoyer",
   "disk.seg.System": "Système et autres",
   "disk.seg.Apps": "Apps et données d’apps",
-  "disk.seg.Caches": "Caches nettoyables",
+  "disk.seg.Caches": "Caches",
   "disk.seg.Developer": "Outils de développement",
   "disk.seg.Models": "Modèles d’IA",
   "disk.seg.VirtualMachines": "Machines virtuelles",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Demander avant de nettoyer",
   "settings.confirmClean.desc": "Montrer combien et combien de fichiers partiront avant toute suppression.",
   "target.dev.vmimages.name": "Images de VM téléchargées",
-  "target.dev.vmimages.desc": "Images disque téléchargées par Lima et Colima pour créer des machines virtuelles. Retéléchargées quand une nouvelle machine en a besoin."
+  "target.dev.vmimages.desc": "Images disque téléchargées par Lima et Colima pour créer des machines virtuelles. Retéléchargées quand une nouvelle machine en a besoin.",
+  "disk.cleanableNow": "{0} nettoyables maintenant",
+  "disk.nothingNow": "Rien à nettoyer : le reste a servi ces {0} dernières heures ou est gardé exprès",
+  "disk.nothingToClean": "Rien à nettoyer pour l’instant : ces fichiers ont servi ces {0} dernières heures ou leurs cibles les gardent. Ils deviendront nettoyables en vieillissant.",
+  "insight.chromeai.title": "Modèle d’IA intégré de Chrome",
+  "insight.chromeai.detail": "{0} : Gemini Nano, que Chrome télécharge seul pour ses fonctions d’IA et retélécharge après suppression.",
+  "insight.chromeai.confirmTitle": "Supprimer le modèle d’IA de Chrome ({0}) ?",
+  "insight.chromeai.confirmBody": "JunkCleanup active aussi la règle de Chrome qui l’empêche de le retélécharger. Les fonctions d’IA locales de Chrome cessent de marcher ; relancez Chrome ensuite.",
+  "insight.chromeai.notRemoved": "Le modèle d’IA de Chrome n’a pas été supprimé",
+  "space.chromeai.name": "Modèle d’IA local de Chrome",
+  "space.chromeai.desc": "Gemini Nano, que Chrome télécharge pour ses fonctions d’IA. Désactivez-les d’abord dans chrome://settings/ai, sinon Chrome le retélécharge.",
+  "insight.remove": "Supprimer…",
+  "insight.chromeai.removedNoPolicy": "{0} supprimés. Chrome peut le retélécharger : désactivez ses fonctions d’IA dans chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome le retélécharge tant que ses fonctions d’IA sont actives dans chrome://settings/ai. Relancez Chrome ensuite."
 }

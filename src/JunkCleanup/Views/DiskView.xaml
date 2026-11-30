@@ -51,6 +51,10 @@
                             <TextBlock Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="12" Foreground="{DynamicResource Brush.Success}" />
                             <TextBlock Text="{Binding SafeText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success}" Margin="6,0,0,0" />
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0" Visibility="{Binding HasCleanNow, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="&#xEA18;" Style="{StaticResource Glyph}" FontSize="12" Foreground="{DynamicResource Brush.Success}" />
+                            <TextBlock Text="{Binding CleanNowText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success}" Margin="6,0,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" MinWidth="110" Margin="0,0,12,0">
                         <TextBlock c:Counter.Bytes="{Binding Bytes}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
@@ -58,8 +62,8 @@
                     </StackPanel>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource GhostButton}" Padding="10,6" FontSize="12" Margin="0,0,4,0"
-                                Visibility="{Binding IsCleanable, Converter={StaticResource BoolToVis}}"
-                                Command="{Binding DataContext.CleanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                Visibility="{Binding ShowClean, Converter={StaticResource BoolToVis}}"
+                                Command="{Binding DataContext.CleanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE75C;" Style="{StaticResource Glyph}" FontSize="12" />
                                 <TextBlock Text="{loc:Str disk.clean}" Margin="6,0,0,0" />

@@ -321,7 +321,7 @@
   "disk.clean": "Limpiar",
   "disk.seg.System": "Sistema y otros",
   "disk.seg.Apps": "Apps y datos de apps",
-  "disk.seg.Caches": "Cachés que se pueden limpiar",
+  "disk.seg.Caches": "Cachés",
   "disk.seg.Developer": "Herramientas de desarrollo",
   "disk.seg.Models": "Modelos de IA",
   "disk.seg.VirtualMachines": "Máquinas virtuales",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Preguntar antes de limpiar",
   "settings.confirmClean.desc": "Mostrar cuánto y cuántos archivos se irán antes de borrar nada.",
   "target.dev.vmimages.name": "Imágenes de VM descargadas",
-  "target.dev.vmimages.desc": "Imágenes de disco que Lima y Colima descargaron para crear máquinas virtuales. Se descargan de nuevo cuando una máquina nueva las necesita."
+  "target.dev.vmimages.desc": "Imágenes de disco que Lima y Colima descargaron para crear máquinas virtuales. Se descargan de nuevo cuando una máquina nueva las necesita.",
+  "disk.cleanableNow": "{0} se pueden limpiar ahora",
+  "disk.nothingNow": "Nada que limpiar ahora: el resto se usó en las últimas {0} h o se conserva a propósito",
+  "disk.nothingToClean": "Nada que limpiar por ahora: estos archivos se usaron en las últimas {0} horas o sus objetivos los conservan. Se podrán limpiar cuando envejezcan.",
+  "insight.chromeai.title": "Modelo de IA integrado de Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, que Chrome descarga por su cuenta para sus funciones de IA y vuelve a descargar si se borra.",
+  "insight.chromeai.confirmTitle": "¿Eliminar el modelo de IA de Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup también activa la política de Chrome para que no lo vuelva a descargar. Las funciones de IA locales de Chrome dejan de funcionar; reinicia Chrome después.",
+  "insight.chromeai.notRemoved": "No se eliminó el modelo de IA de Chrome",
+  "space.chromeai.name": "Modelo de IA local de Chrome",
+  "space.chromeai.desc": "Gemini Nano, que Chrome descarga para sus funciones de IA. Desactívalas antes en chrome://settings/ai o Chrome lo volverá a descargar.",
+  "insight.remove": "Eliminar…",
+  "insight.chromeai.removedNoPolicy": "Se eliminaron {0}. Chrome puede volver a descargarlo: desactiva sus funciones de IA en chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome lo vuelve a descargar si sus funciones de IA siguen activas en chrome://settings/ai. Reinicia Chrome después."
 }

@@ -321,7 +321,7 @@
   "disk.clean": "साफ़ करें",
   "disk.seg.System": "सिस्टम और अन्य",
   "disk.seg.Apps": "ऐप और ऐप डेटा",
-  "disk.seg.Caches": "साफ़ किए जा सकने वाले कैश",
+  "disk.seg.Caches": "कैश",
   "disk.seg.Developer": "डेवलपर टूल",
   "disk.seg.Models": "AI मॉडल",
   "disk.seg.VirtualMachines": "वर्चुअल मशीनें",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "साफ़ करने से पहले पूछें",
   "settings.confirmClean.desc": "कुछ भी हटाने से पहले दिखाएँ कि कितना और कितनी फ़ाइलें जाएँगी।",
   "target.dev.vmimages.name": "डाउनलोड की गई VM इमेज",
-  "target.dev.vmimages.desc": "वर्चुअल मशीन बनाने के लिए Lima और Colima की डाउनलोड डिस्क इमेज। नई मशीन को ज़रूरत पड़ने पर फिर डाउनलोड होती हैं।"
+  "target.dev.vmimages.desc": "वर्चुअल मशीन बनाने के लिए Lima और Colima की डाउनलोड डिस्क इमेज। नई मशीन को ज़रूरत पड़ने पर फिर डाउनलोड होती हैं।",
+  "disk.cleanableNow": "{0} अभी साफ़ हो सकता है",
+  "disk.nothingNow": "अभी साफ़ करने को कुछ नहीं: बाकी पिछले {0} घंटों में इस्तेमाल हुआ या जानबूझकर रखा गया है",
+  "disk.nothingToClean": "अभी साफ़ करने को कुछ नहीं: ये फ़ाइलें पिछले {0} घंटों में इस्तेमाल हुईं या उनके टार्गेट इन्हें रखते हैं। पुरानी होने पर ये साफ़ की जा सकेंगी।",
+  "insight.chromeai.title": "Chrome का बिल्ट-इन AI मॉडल",
+  "insight.chromeai.detail": "{0}: Gemini Nano, जिसे Chrome AI सुविधाओं के लिए खुद डाउनलोड करता है और हटाने पर फिर डाउनलोड करता है।",
+  "insight.chromeai.confirmTitle": "Chrome का AI मॉडल ({0}) हटाएँ?",
+  "insight.chromeai.confirmBody": "JunkCleanup Chrome की अपनी पॉलिसी भी सेट करेगा ताकि वह मॉडल फिर डाउनलोड न करे। Chrome की ऑन-डिवाइस AI सुविधाएँ काम नहीं करेंगी; इसके बाद Chrome फिर से शुरू करें।",
+  "insight.chromeai.notRemoved": "Chrome का AI मॉडल नहीं हटा",
+  "space.chromeai.name": "Chrome का ऑन-डिवाइस AI मॉडल",
+  "space.chromeai.desc": "Gemini Nano, जिसे Chrome अपनी AI सुविधाओं के लिए डाउनलोड करता है। पहले chrome://settings/ai में इन्हें बंद करें, नहीं तो Chrome फिर डाउनलोड करेगा।",
+  "insight.remove": "हटाएँ…",
+  "insight.chromeai.removedNoPolicy": "{0} हटाया गया। Chrome इसे फिर डाउनलोड कर सकता है: chrome://settings/ai में AI सुविधाएँ बंद करें।",
+  "insight.chromeai.confirmBodyPlain": "chrome://settings/ai में AI सुविधाएँ चालू रहने पर Chrome इसे फिर डाउनलोड करेगा। इसके बाद Chrome फिर से शुरू करें।"
 }

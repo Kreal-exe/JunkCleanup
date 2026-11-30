@@ -321,7 +321,7 @@
   "disk.clean": "Temizle",
   "disk.seg.System": "Sistem ve diğer",
   "disk.seg.Apps": "Uygulamalar ve verileri",
-  "disk.seg.Caches": "Temizlenebilir önbellekler",
+  "disk.seg.Caches": "Önbellekler",
   "disk.seg.Developer": "Geliştirici araçları",
   "disk.seg.Models": "Yapay zekâ modelleri",
   "disk.seg.VirtualMachines": "Sanal makineler",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Temizlemeden önce sor",
   "settings.confirmClean.desc": "Bir şey silinmeden önce ne kadar ve kaç dosyanın gideceğini göster.",
   "target.dev.vmimages.name": "İndirilen sanal makine görüntüleri",
-  "target.dev.vmimages.desc": "Lima ve Colima'nın sanal makine oluşturmak için indirdiği disk görüntüleri. Yeni bir makine gerektiğinde yeniden indirilir."
+  "target.dev.vmimages.desc": "Lima ve Colima'nın sanal makine oluşturmak için indirdiği disk görüntüleri. Yeni bir makine gerektiğinde yeniden indirilir.",
+  "disk.cleanableNow": "{0} şimdi temizlenebilir",
+  "disk.nothingNow": "Şimdi temizlenecek bir şey yok: kalanlar son {0} saatte kullanıldı ya da bilerek tutuluyor",
+  "disk.nothingToClean": "Şu an temizlenecek bir şey yok: bu dosyalar son {0} saatte kullanıldı ya da hedefleri onları tutuyor. Eskidikçe temizlenebilir olurlar.",
+  "insight.chromeai.title": "Chrome’un yerleşik yapay zekâ modeli",
+  "insight.chromeai.detail": "{0}: Chrome’un yapay zekâ özellikleri için kendi indirdiği ve silinince yeniden indirdiği Gemini Nano.",
+  "insight.chromeai.confirmTitle": "Chrome’un yapay zekâ modeli ({0}) kaldırılsın mı?",
+  "insight.chromeai.confirmBody": "JunkCleanup, modeli yeniden indirmemesi için Chrome’un kendi politikasını da ayarlar. Chrome’un cihaz üstü yapay zekâ özellikleri çalışmaz; ardından Chrome’u yeniden başlatın.",
+  "insight.chromeai.notRemoved": "Chrome’un yapay zekâ modeli kaldırılmadı",
+  "space.chromeai.name": "Chrome’un cihaz üstü yapay zekâ modeli",
+  "space.chromeai.desc": "Chrome’un yerleşik yapay zekâ özellikleri için indirdiği Gemini Nano. Önce chrome://settings/ai içinde kapatın, yoksa Chrome yeniden indirir.",
+  "insight.remove": "Kaldır…",
+  "insight.chromeai.removedNoPolicy": "{0} kaldırıldı. Chrome yeniden indirebilir: yapay zekâ özelliklerini chrome://settings/ai içinde kapatın.",
+  "insight.chromeai.confirmBodyPlain": "Yapay zekâ özellikleri chrome://settings/ai içinde açıksa Chrome yeniden indirir. Ardından Chrome’u yeniden başlatın."
 }

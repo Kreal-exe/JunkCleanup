@@ -321,7 +321,7 @@
   "disk.clean": "Dọn dẹp",
   "disk.seg.System": "Hệ thống và khác",
   "disk.seg.Apps": "Ứng dụng và dữ liệu",
-  "disk.seg.Caches": "Bộ nhớ đệm có thể dọn",
+  "disk.seg.Caches": "Bộ nhớ đệm",
   "disk.seg.Developer": "Công cụ lập trình",
   "disk.seg.Models": "Mô hình AI",
   "disk.seg.VirtualMachines": "Máy ảo",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Hỏi trước khi dọn",
   "settings.confirmClean.desc": "Cho biết dung lượng và số tệp sẽ bị xoá trước khi xoá bất cứ thứ gì.",
   "target.dev.vmimages.name": "Ảnh máy ảo đã tải",
-  "target.dev.vmimages.desc": "Ảnh đĩa Lima và Colima tải về để tạo máy ảo. Sẽ tải lại khi máy mới cần."
+  "target.dev.vmimages.desc": "Ảnh đĩa Lima và Colima tải về để tạo máy ảo. Sẽ tải lại khi máy mới cần.",
+  "disk.cleanableNow": "{0} có thể dọn ngay",
+  "disk.nothingNow": "Không có gì để dọn: phần còn lại được dùng trong {0} giờ qua hoặc được giữ có chủ ý",
+  "disk.nothingToClean": "Hiện không có gì để dọn: các tệp này được dùng trong {0} giờ qua hoặc mục tiêu giữ chúng lại. Chúng sẽ dọn được khi cũ đi.",
+  "insight.chromeai.title": "Mô hình AI tích hợp của Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, Chrome tự tải cho các tính năng AI và tải lại khi bị xóa.",
+  "insight.chromeai.confirmTitle": "Xóa mô hình AI của Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup cũng bật chính sách của Chrome để nó không tải lại mô hình. Các tính năng AI cục bộ của Chrome sẽ ngừng hoạt động; hãy khởi động lại Chrome sau đó.",
+  "insight.chromeai.notRemoved": "Chưa xóa được mô hình AI của Chrome",
+  "space.chromeai.name": "Mô hình AI cục bộ của Chrome",
+  "space.chromeai.desc": "Gemini Nano, Chrome tải về cho các tính năng AI tích hợp. Hãy tắt chúng trong chrome://settings/ai trước, nếu không Chrome sẽ tải lại.",
+  "insight.remove": "Xóa…",
+  "insight.chromeai.removedNoPolicy": "Đã xóa {0}. Chrome có thể tải lại: hãy tắt tính năng AI trong chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome sẽ tải lại nếu tính năng AI còn bật trong chrome://settings/ai. Khởi động lại Chrome sau đó."
 }

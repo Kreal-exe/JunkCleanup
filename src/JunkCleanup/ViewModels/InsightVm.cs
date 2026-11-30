@@ -4,7 +4,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace JunkCleanup.ViewModels;
 
-public enum InsightAction { None, CopyCommand, OpenUrl }
+public enum InsightAction
+{
+    None,
+    CopyCommand,
+    OpenUrl,
+    /// <summary>Removes Chrome's on-device AI model (the payload is its folder) and keeps Chrome from downloading it again.</summary>
+    RemoveChromeAI,
+}
 
 /// <summary>A non-destructive observation about the disk (hibernation file, Windows.old …) with an optional hint action.</summary>
 public sealed partial class InsightVm : ObservableObject
@@ -38,16 +45,26 @@ public sealed partial class InsightVm : ObservableObject
     {
         InsightAction.CopyCommand => Loc["insight.copyCommand"],
         InsightAction.OpenUrl => Loc["insight.open"],
+        InsightAction.RemoveChromeAI => Loc["insight.remove"],
         _ => string.Empty,
     };
     public bool HasAction => Action != InsightAction.None;
-    public string ActionGlyph => Action == InsightAction.CopyCommand ? "\uE8C8" : "\uE8A7";
+    public string ActionGlyph => Action switch
+    {
+        InsightAction.CopyCommand => "\uE8C8",
+        InsightAction.RemoveChromeAI => "\uE74D",
+        _ => "\uE8A7",
+    };
 
     [ObservableProperty] private bool _copied;
 }
 
 public static class InsightScanner
 {
+    /// <summary>Where Chrome keeps its on-device AI model (Gemini Nano).</summary>
+    public static string ChromeModelFolder => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Google", "Chrome", "User Data", "OptGuideOnDeviceModel");
+
     /// <summary>Cheap checks only; nothing here enumerates large trees except Windows.old (bounded by a timeout).</summary>
     public static List<InsightVm> Scan()
     {
@@ -67,6 +84,15 @@ public static class InsightScanner
         {
             var size = DirectorySize(windowsOld, TimeSpan.FromSeconds(3));
             list.Add(new InsightVm("windowsold", "\uE7B8", size, InsightAction.OpenUrl, "ms-settings:storagesense"));
+        }
+
+        // Chrome's on-device AI (Gemini Nano): about 4 GB that Chrome downloads by itself.
+        var chromeModel = ChromeModelFolder;
+        if (Directory.Exists(chromeModel))
+        {
+            var chromeBytes = DirectorySize(chromeModel, TimeSpan.FromSeconds(2));
+            if (chromeBytes >= 512L * 1024 * 1024)
+                list.Add(new InsightVm("chromeai", "\uE945", chromeBytes, InsightAction.RemoveChromeAI, chromeModel));
         }
 
         var (binBytes, _) = RecycleBinNative.Query();

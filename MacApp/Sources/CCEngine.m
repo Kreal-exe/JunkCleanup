@@ -752,6 +752,15 @@ static long long ClusterSizeAt(NSString *path) {
     return fat ? (long long)fs.f_bsize : 0;
 }
 
+void CCVolumeSpace(NSDictionary<NSURLResourceKey, id> *values, long long *free, long long *purgeable) {
+    long long available = [values[NSURLVolumeAvailableCapacityKey] longLongValue];
+    long long important = [values[NSURLVolumeAvailableCapacityForImportantUsageKey] longLongValue];
+    // "Available for important usage" adds purgeable files that macOS may never free (Finder's inflated number);
+    // the plain available capacity is what is really free.
+    if (free) *free = available > 0 ? available : important;
+    if (purgeable) *purgeable = available > 0 ? MAX(0, important - available) : 0;
+}
+
 @implementation CCVolume
 
 /// The mount point the home folder lives on. The startup disk's data volume counts as "/".
@@ -772,7 +781,7 @@ static NSArray<NSURLResourceKey> *VolumeKeys(void) {
         NSDictionary *v = [url resourceValuesForKeys:VolumeKeys() error:nil];
         _path = url.path.length ? url.path : @"/";
         _total = [v[NSURLVolumeTotalCapacityKey] longLongValue];
-        _free = [v[NSURLVolumeAvailableCapacityForImportantUsageKey] longLongValue] ?: [v[NSURLVolumeAvailableCapacityKey] longLongValue];
+        CCVolumeSpace(v, &_free, &_purgeable);
         _name = [v[NSURLVolumeLocalizedNameKey] length] ? v[NSURLVolumeLocalizedNameKey] : _path.lastPathComponent;
         _isHome = [_path isEqualToString:HomeMount()];
         struct statfs fs;
@@ -897,6 +906,10 @@ static CCSpaceRule *Guarded(CCSpaceRule *r) {
             hermes,
             huggingface,
             Command(Rule(@"ollama", CCSpaceModels, @"brain", CCSpaceRiskCareful, @[ @"~/.ollama/models" ]), @"ollama rm <model>"),
+            // Chrome's on-device AI model (Gemini Nano, about 4 GB). Chrome downloads it again unless its AI features
+            // are turned off in chrome://settings/ai.
+            Rule(@"chromeai", CCSpaceModels, @"sparkles", CCSpaceRiskModerate,
+                 @[ @"~/Library/Application Support/Google/Chrome/OptGuideOnDeviceModel" ]),
             Listed(Rule(@"lmstudio", CCSpaceModels, @"brain", CCSpaceRiskCareful, @[ @"~/.lmstudio/models", @"~/.cache/lm-studio/models" ]), @"model"),
             Listed(Rule(@"mac.claudetmp", CCSpaceDeveloper, @"terminal", CCSpaceRiskModerate, @[ claudeTmp ]), @"session"),
 
@@ -920,7 +933,7 @@ static CCSpaceRule *Guarded(CCSpaceRule *r) {
 
             // ── system: belongs to root, so a command removes it ──
             Command(Rule(@"mac.aerial", CCSpaceSystem, @"photo.on.rectangle", CCSpaceRiskModerate, @[ aerial ]),
-                    [NSString stringWithFormat:@"sudo rm -rf \"%@\"", aerial]),
+                    [NSString stringWithFormat:@"sudo find \"%@\" -name '*.mov' -delete", aerial]),
             Command(Rule(@"mac.installdata", CCSpaceSystem, @"arrow.down.circle", CCSpaceRiskModerate, @[ installData ]),
                     [NSString stringWithFormat:@"sudo rm -rf \"%@\"", installData]),
 
@@ -1292,7 +1305,10 @@ static BOOL EntryCanDelete(CCSpaceEntry *e) {
     NSDictionary *v = [volume resourceValuesForKeys:@[ NSURLVolumeTotalCapacityKey, NSURLVolumeAvailableCapacityForImportantUsageKey,
                                                        NSURLVolumeAvailableCapacityKey, NSURLVolumeLocalizedNameKey ] error:nil];
     report.total = [v[NSURLVolumeTotalCapacityKey] longLongValue];
-    report.free = [v[NSURLVolumeAvailableCapacityForImportantUsageKey] longLongValue] ?: [v[NSURLVolumeAvailableCapacityKey] longLongValue];
+    long long free = 0, purgeable = 0;
+    CCVolumeSpace(v, &free, &purgeable);
+    report.free = free;
+    report.purgeable = purgeable;
     report.volumeName = [v[NSURLVolumeLocalizedNameKey] length] ? v[NSURLVolumeLocalizedNameKey] : @"/";
 
     NSMutableArray<CCSpaceEntry *> *entries = [NSMutableArray array];

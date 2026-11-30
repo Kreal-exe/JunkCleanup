@@ -41,7 +41,9 @@ public sealed partial class MainViewModel : ObservableObject
         Settings = new SettingsViewModel(settings, SaveSettings);
         Disk = new DiskViewModel(() => _settings.UseRecycleBin, () => Targets.Where(t => t.IsPresent).Select(t => t.Target).ToList(), dialogs,
             (glyph, text) => ToastRequested?.Invoke(glyph, text));
-        Disk.CleanRequested += () => CurrentPage = AppPage.Dashboard;
+        Disk.CleanRequested += targetId => _ = CleanFromDiskAsync(targetId);
+        SpaceItemVm.CleanableNowSource = CleanableNow;
+        SpaceItemVm.RecentHoursSource = () => (int)_settings.SkipRecentHours;
         Disk.Removed += freed =>
         {
             _settings.LifetimeBytesFreed += freed;
@@ -110,7 +112,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void ToggleTheme() => Settings.Theme = Controls.ThemeManager.IsDark ? "light" : "dark";
 
     [RelayCommand]
-    private void RunInsightAction(InsightVm insight)
+    private async Task RunInsightAction(InsightVm insight)
     {
         switch (insight.Action)
         {
@@ -129,7 +131,52 @@ public sealed partial class MainViewModel : ObservableObject
             case InsightAction.OpenUrl when insight.Payload is { } url:
                 OpenUrl(url);
                 break;
+            case InsightAction.RemoveChromeAI when insight.Payload is { } folder:
+                await RemoveChromeModelAsync(insight, folder);
+                break;
         }
+    }
+
+    private async Task RemoveChromeModelAsync(InsightVm insight, string folder)
+    {
+        var size = ByteFormatter.Format(insight.Bytes);
+        if (!await _dialogs.ConfirmAsync(Loc.Format("insight.chromeai.confirmTitle", size),
+                Loc["insight.chromeai.confirmBody"], Loc["insight.remove"], danger: true)) return;
+        // Chrome's own policy (GenAILocalFoundationalModelSettings = 1: do not download the model) keeps it from coming
+        // back. Windows may keep the policies key to administrators; then the user is told how to turn it off in Chrome.
+        var policySet = false;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Policies\Google\Chrome");
+            key.SetValue("GenAILocalFoundationalModelSettings", 1, Microsoft.Win32.RegistryValueKind.DWord);
+            policySet = true;
+        }
+        catch
+        {
+            // no rights to the policies key
+        }
+        var removed = await Task.Run(() =>
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        });
+        if (removed)
+        {
+            _settings.LifetimeBytesFreed += insight.Bytes;
+            LifetimeFreed = _settings.LifetimeBytesFreed;
+            SaveSettings();
+            RefreshDisk();
+        }
+        ToastRequested?.Invoke(removed ? "\uE73E" : "\uE7BA", !removed ? Loc["insight.chromeai.notRemoved"]
+            : policySet ? Loc.Format("toast.freed", size) : Loc.Format("insight.chromeai.removedNoPolicy", size));
+        await RefreshInsightsAsync();
     }
 
     public SettingsViewModel Settings { get; }
@@ -367,6 +414,8 @@ public sealed partial class MainViewModel : ObservableObject
 
         Recalc();
         HasResults = !cancelled;
+        if (!cancelled) _resultsStale = false;
+        Disk.RefreshCleanable();
         NothingFound = !cancelled && FoundBytes == 0;
 
         if (cancelled)
@@ -378,6 +427,13 @@ public sealed partial class MainViewModel : ObservableObject
             var seconds = sw.Elapsed.TotalSeconds.ToString("0.0");
             var scanned = targets.Count;
             SetStatus(() => Loc.Format("dash.lastScan", scanned, seconds, ByteFormatter.FormatCount(FoundFiles)));
+        }
+
+        // A Disk page Clean that waited for this scan.
+        if (_pendingDiskClean is { } pending)
+        {
+            _pendingDiskClean = null;
+            if (!cancelled) await CleanFromDiskAsync(pending.TargetId);
         }
     }
 
@@ -411,12 +467,64 @@ public sealed partial class MainViewModel : ObservableObject
         await CleanAsync();
     }
 
+    /// <summary>A clean ran since the last scan: what the scan found is history (cleaned, or kept as too recent), and
+    /// what has aged past the age filter since is not in it. The Disk page's Clean scans again first.</summary>
+    private bool _resultsStale;
+    /// <summary>The targets a Disk page Clean offers; the Dashboard's Clean takes the selection instead.</summary>
+    private List<TargetVm>? _cleanOnly;
+    /// <summary>A Disk page Clean waiting for the scan it started (TargetId null: every cache the Disk page counts).</summary>
+    private (string? TargetId, bool _)? _pendingDiskClean;
+
+    private bool ResultsFresh => HasResults && !IsScanning && !_resultsStale;
+
+    /// <summary>What the Disk page counts as cleanable: found targets that are not Careful (models) and not the bin.</summary>
+    private IEnumerable<TargetVm> DiskCleanable() => Targets.Where(t =>
+        t.IsPresent && t.LastResult is not null && t.Bytes > 0 && !t.HasLeftovers && !t.IsRecycleBin && t.Risk != RiskLevel.Careful);
+
+    /// <summary>What the Disk page's Clean frees now for a target (null: every cache it counts); null while the scan's
+    /// numbers are not current.</summary>
+    private long? CleanableNow(string? targetId)
+    {
+        if (!ResultsFresh) return null;
+        if (targetId is null) return DiskCleanable().Sum(t => t.Bytes);
+        var t = Targets.FirstOrDefault(x => x.Id == targetId);
+        return t is { IsPresent: true, HasLeftovers: false, IsRecycleBin: false } && t.LastResult is not null ? t.Bytes : 0;
+    }
+
+    /// <summary>The Disk page's Clean: the folders it measured were measured now, so the cleaner's numbers must be as new
+    /// (scans first when a clean ran since), then cleans exactly what it offers, ticking those targets.</summary>
+    private async Task CleanFromDiskAsync(string? targetId)
+    {
+        if (IsCleaning) return;
+        if (IsScanning || !ResultsFresh)
+        {
+            CurrentPage = AppPage.Dashboard;
+            _pendingDiskClean = (targetId, true);
+            if (!IsScanning) await ScanAsync();
+            return;
+        }
+        var offer = (targetId is null ? DiskCleanable() : Targets.Where(t => t.Id == targetId))
+            .Where(t => t.IsPresent && t.LastResult is not null && t.Bytes > 0 && !t.HasLeftovers).ToList();
+        if (offer.Count == 0)
+        {
+            // What the Disk page measured is in use (changed within the age filter) or kept by a target's rules: say so
+            // where the button was pressed instead of opening a page with nothing to clean.
+            ToastRequested?.Invoke("\uE946", Loc.Format("disk.nothingToClean", _settings.SkipRecentHours));
+            return;
+        }
+        foreach (var t in offer) t.IsEnabled = true;
+        CurrentPage = AppPage.Dashboard;
+        _cleanOnly = offer;
+        await CleanAsync();
+    }
+
     [RelayCommand]
     private async Task CleanAsync()
     {
         if (IsScanning || IsCleaning) return;
 
-        var selected = Selectable().ToList();
+        var selected = _cleanOnly ?? Selectable().ToList();
+        _cleanOnly = null;
         if (selected.Count == 0) return;
 
         // Caches and temporary files are deleted for good, like every cleaner does: apps rebuild them, and in the
@@ -506,6 +614,8 @@ public sealed partial class MainViewModel : ObservableObject
         _cleanCts = null;
         IsCleaning = false;
         CleanDone = true;
+        _resultsStale = true;
+        Disk.RefreshCleanable();
         Recalc();
         RefreshDisk();
         var freed = report.BytesFreed;
@@ -730,6 +840,8 @@ public sealed partial class MainViewModel : ObservableObject
 
         var max = present.Count > 0 ? present.Max(t => t.Bytes) : 0;
         foreach (var t in present) t.Share = max > 0 ? (double)t.Bytes / max : 0;
+
+        Disk.RefreshCleanable();
 
         var top = present.Where(t => t.Bytes > 0).OrderByDescending(t => t.Bytes).Take(6).ToList();
         if (!top.SequenceEqual(TopTargets))

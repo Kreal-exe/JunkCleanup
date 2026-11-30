@@ -243,7 +243,8 @@ static void Stagger(NSArray<NSView *> *views, double step, double base) {
     row.size = [CCLabel text:CCFormatBytes(insight.bytes) size:16 weight:NSFontWeightSemibold role:CCRoleText];
     row.size.font = CCDigitsFont(16, NSFontWeightSemibold);
     [row.size setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
-    row.action = [CCButton buttonWithStyle:CCButtonGhost title:@"" symbol:insight.action == CCInsightActionCopyCommand ? @"doc.on.doc" : @"arrow.up.forward.app"];
+    row.action = [CCButton buttonWithStyle:CCButtonGhost title:@"" symbol:insight.action == CCInsightActionCopyCommand ? @"doc.on.doc"
+                                                                       : insight.action == CCInsightActionRemoveAerials || insight.action == CCInsightActionRemoveChromeAI ? @"trash" : @"arrow.up.forward.app"];
     row.action.padding = NSEdgeInsetsMake(8, 12, 8, 12);
     row.action.fontSize = 12.5;
     row.action.hidden = insight.action == CCInsightActionNone;
@@ -276,7 +277,9 @@ static void Stagger(NSArray<NSView *> *views, double step, double base) {
     NSMutableArray *args = [NSMutableArray arrayWithObject:CCFormatBytes(self.insight.bytes)];
     [args addObjectsFromArray:self.insight.extra];
     self.detail.stringValue = CCLF(self.insight.detailKey, args);
-    self.action.title = L(self.insight.action == CCInsightActionCopyCommand ? @"insight.copyCommand" : @"insight.open");
+    self.action.title = L(self.insight.action == CCInsightActionCopyCommand ? @"insight.copyCommand"
+                          : self.insight.action == CCInsightActionRemoveAerials || self.insight.action == CCInsightActionRemoveChromeAI ? @"insight.aerials.remove"
+                          : [self.insight.identifier isEqualToString:@"aerialshuffle"] ? @"insight.aerials.openWallpaper" : @"insight.open");
 }
 
 @end

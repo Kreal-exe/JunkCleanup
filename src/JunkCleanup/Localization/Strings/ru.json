@@ -321,7 +321,7 @@
   "disk.clean": "Очистить",
   "disk.seg.System": "Система и прочее",
   "disk.seg.Apps": "Приложения и их данные",
-  "disk.seg.Caches": "Кэши, которые можно очистить",
+  "disk.seg.Caches": "Кэши",
   "disk.seg.Developer": "Инструменты разработчика",
   "disk.seg.Models": "ИИ-модели",
   "disk.seg.VirtualMachines": "Виртуальные машины",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Спрашивать перед очисткой",
   "settings.confirmClean.desc": "Показывать, сколько и сколько файлов будет удалено, прежде чем что-то удалять.",
   "target.dev.vmimages.name": "Скачанные образы ВМ",
-  "target.dev.vmimages.desc": "Образы дисков, скачанные Lima и Colima для создания виртуальных машин. Скачиваются заново, когда понадобятся новой машине."
+  "target.dev.vmimages.desc": "Образы дисков, скачанные Lima и Colima для создания виртуальных машин. Скачиваются заново, когда понадобятся новой машине.",
+  "disk.cleanableNow": "{0} можно очистить сейчас",
+  "disk.nothingNow": "Сейчас нечего очищать: остальное использовалось за последние {0} ч или оставлено намеренно",
+  "disk.nothingToClean": "Сейчас нечего очищать: эти файлы использовались за последние {0} ч или их цели их оставляют. Они станут доступны для очистки, когда устареют.",
+  "insight.chromeai.title": "Встроенная ИИ-модель Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, которую Chrome сам скачивает для ИИ-функций и скачивает снова после удаления.",
+  "insight.chromeai.confirmTitle": "Удалить ИИ-модель Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup также включит собственную политику Chrome, чтобы он не скачивал модель снова. Локальные ИИ-функции Chrome перестанут работать; после этого перезапустите Chrome.",
+  "insight.chromeai.notRemoved": "ИИ-модель Chrome не удалена",
+  "space.chromeai.name": "ИИ-модель Chrome на устройстве",
+  "space.chromeai.desc": "Gemini Nano, которую Chrome скачивает для встроенных ИИ-функций. Сначала выключите их в chrome://settings/ai, иначе Chrome скачает её снова.",
+  "insight.remove": "Удалить…",
+  "insight.chromeai.removedNoPolicy": "Удалено {0}. Chrome может скачать её снова: выключите ИИ-функции в chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome скачает её снова, если не выключить ИИ-функции в chrome://settings/ai. После этого перезапустите Chrome."
 }

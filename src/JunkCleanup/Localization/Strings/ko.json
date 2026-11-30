@@ -321,7 +321,7 @@
   "disk.clean": "정리",
   "disk.seg.System": "시스템 및 기타",
   "disk.seg.Apps": "앱 및 앱 데이터",
-  "disk.seg.Caches": "정리 가능한 캐시",
+  "disk.seg.Caches": "캐시",
   "disk.seg.Developer": "개발 도구",
   "disk.seg.Models": "AI 모델",
   "disk.seg.VirtualMachines": "가상 머신",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "정리 전에 묻기",
   "settings.confirmClean.desc": "무엇이든 지우기 전에 크기와 파일 수를 보여 줍니다.",
   "target.dev.vmimages.name": "내려받은 VM 이미지",
-  "target.dev.vmimages.desc": "Lima와 Colima가 가상 머신을 만들려고 내려받은 디스크 이미지입니다. 새 머신이 필요할 때 다시 내려받습니다."
+  "target.dev.vmimages.desc": "Lima와 Colima가 가상 머신을 만들려고 내려받은 디스크 이미지입니다. 새 머신이 필요할 때 다시 내려받습니다.",
+  "disk.cleanableNow": "지금 {0} 정리 가능",
+  "disk.nothingNow": "지금 정리할 것이 없음: 나머지는 최근 {0}시간 내에 사용되었거나 의도적으로 보관됨",
+  "disk.nothingToClean": "지금 정리할 것이 없습니다: 이 파일들은 최근 {0}시간 내에 사용되었거나 대상이 보관합니다. 시간이 지나면 정리할 수 있게 됩니다.",
+  "insight.chromeai.title": "Chrome 내장 AI 모델",
+  "insight.chromeai.detail": "{0}: Chrome이 AI 기능을 위해 스스로 다운로드하고 삭제하면 다시 다운로드하는 Gemini Nano.",
+  "insight.chromeai.confirmTitle": "Chrome의 AI 모델({0})을 제거할까요?",
+  "insight.chromeai.confirmBody": "JunkCleanup이 Chrome 자체 정책도 설정해 모델을 다시 다운로드하지 않게 합니다. Chrome의 온디바이스 AI 기능은 작동하지 않습니다. 그 후 Chrome을 다시 시작하세요.",
+  "insight.chromeai.notRemoved": "Chrome의 AI 모델을 제거하지 못했습니다",
+  "space.chromeai.name": "Chrome 온디바이스 AI 모델",
+  "space.chromeai.desc": "Chrome이 내장 AI 기능을 위해 다운로드하는 Gemini Nano. 먼저 chrome://settings/ai에서 끄지 않으면 Chrome이 다시 다운로드합니다.",
+  "insight.remove": "제거…",
+  "insight.chromeai.removedNoPolicy": "{0} 제거됨. Chrome이 다시 다운로드할 수 있습니다: chrome://settings/ai에서 AI 기능을 끄세요.",
+  "insight.chromeai.confirmBodyPlain": "chrome://settings/ai에서 AI 기능이 켜져 있으면 Chrome이 다시 다운로드합니다. 그 후 Chrome을 다시 시작하세요."
 }

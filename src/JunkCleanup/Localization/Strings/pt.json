@@ -321,7 +321,7 @@
   "disk.clean": "Limpar",
   "disk.seg.System": "Sistema e outros",
   "disk.seg.Apps": "Apps e dados de apps",
-  "disk.seg.Caches": "Caches que podem ser limpas",
+  "disk.seg.Caches": "Caches",
   "disk.seg.Developer": "Ferramentas de programação",
   "disk.seg.Models": "Modelos de IA",
   "disk.seg.VirtualMachines": "Máquinas virtuais",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Perguntar antes de limpar",
   "settings.confirmClean.desc": "Mostrar quanto e quantos ficheiros vão sair antes de remover algo.",
   "target.dev.vmimages.name": "Imagens de VM transferidas",
-  "target.dev.vmimages.desc": "Imagens de disco que o Lima e o Colima transferiram para criar máquinas virtuais. Transferidas de novo quando uma nova máquina precisar."
+  "target.dev.vmimages.desc": "Imagens de disco que o Lima e o Colima transferiram para criar máquinas virtuais. Transferidas de novo quando uma nova máquina precisar.",
+  "disk.cleanableNow": "{0} podem ser limpos agora",
+  "disk.nothingNow": "Nada para limpar agora: o resto foi usado nas últimas {0} h ou é mantido de propósito",
+  "disk.nothingToClean": "Nada para limpar agora: estes arquivos foram usados nas últimas {0} horas ou os alvos os mantêm. Poderão ser limpos quando envelhecerem.",
+  "insight.chromeai.title": "Modelo de IA embutido do Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, que o Chrome baixa sozinho para os recursos de IA e baixa de novo se for apagado.",
+  "insight.chromeai.confirmTitle": "Remover o modelo de IA do Chrome ({0})?",
+  "insight.chromeai.confirmBody": "O JunkCleanup também ativa a política do Chrome para que ele não baixe o modelo de novo. Os recursos de IA locais do Chrome param; reinicie o Chrome depois.",
+  "insight.chromeai.notRemoved": "O modelo de IA do Chrome não foi removido",
+  "space.chromeai.name": "Modelo de IA local do Chrome",
+  "space.chromeai.desc": "Gemini Nano, que o Chrome baixa para os recursos de IA. Desative-os antes em chrome://settings/ai, senão o Chrome o baixa de novo.",
+  "insight.remove": "Remover…",
+  "insight.chromeai.removedNoPolicy": "{0} removidos. O Chrome pode baixá-lo de novo: desative os recursos de IA em chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "O Chrome o baixa de novo se os recursos de IA estiverem ativos em chrome://settings/ai. Reinicie o Chrome depois."
 }

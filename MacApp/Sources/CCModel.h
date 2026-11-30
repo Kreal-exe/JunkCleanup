@@ -115,7 +115,8 @@ typedef NS_ENUM(NSInteger, CCTargetState) { CCTargetIdle, CCTargetScanning, CCTa
 
 // disk
 @property (nonatomic, readonly) NSString *diskName;
-@property (nonatomic, readonly) long long diskUsed, diskTotal, diskFree;
+/// diskFree is the really free space; diskPurgeable is what macOS also counts as available but may never free.
+@property (nonatomic, readonly) long long diskUsed, diskTotal, diskFree, diskPurgeable;
 @property (nonatomic, readonly) long long lifetimeFreed;
 @property (nonatomic, readonly) BOOL hasFullDiskAccess;
 
@@ -153,6 +154,10 @@ typedef NS_ENUM(NSInteger, CCTargetState) { CCTargetIdle, CCTargetScanning, CCTa
 /// The Disk page's Clean: ticks the target (nil: everything the Disk page counts as cleanable), opens Targets and asks
 /// to clean exactly those; scans first when they were not scanned yet.
 - (void)cleanFromDisk:(nullable NSString *)targetId;
+/// The scan's numbers are current: no scan running and no clean since the last one.
+@property (nonatomic, readonly) BOOL resultsFresh;
+/// What the Disk page's Clean frees now for a target (nil: every cache the Disk page counts); 0 when nothing.
+- (long long)cleanableNowFor:(nullable NSString *)targetId;
 /// What the Disk page counts as cleanable: found targets that are not Careful (models) and not the Trash.
 @property (nonatomic, readonly) NSArray<CCTargetItem *> *diskCleanable;
 @property (nonatomic, readonly) long long diskCleanableBytes;

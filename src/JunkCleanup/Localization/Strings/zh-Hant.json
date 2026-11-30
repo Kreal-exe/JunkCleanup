@@ -321,7 +321,7 @@
   "disk.clean": "清理",
   "disk.seg.System": "系統及其他",
   "disk.seg.Apps": "App 及 App 資料",
-  "disk.seg.Caches": "可清理的快取",
+  "disk.seg.Caches": "快取",
   "disk.seg.Developer": "開發工具",
   "disk.seg.Models": "AI 模型",
   "disk.seg.VirtualMachines": "虛擬機器",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "清理前詢問",
   "settings.confirmClean.desc": "刪除任何內容前，顯示將刪除多少空間和多少個檔案。",
   "target.dev.vmimages.name": "已下載的虛擬機器映像",
-  "target.dev.vmimages.desc": "Lima 和 Colima 為建立虛擬機器下載的磁碟映像。新機器需要時會重新下載。"
+  "target.dev.vmimages.desc": "Lima 和 Colima 為建立虛擬機器下載的磁碟映像。新機器需要時會重新下載。",
+  "disk.cleanableNow": "現在可清理 {0}",
+  "disk.nothingNow": "現在沒有可清理的：其餘內容在最近 {0} 小時內用過或被刻意保留",
+  "disk.nothingToClean": "現在沒有可清理的：這些檔案在最近 {0} 小時內用過，或其目標會保留它們。隨著時間推移它們會變為可清理。",
+  "insight.chromeai.title": "Chrome 內建 AI 模型",
+  "insight.chromeai.detail": "{0}：Gemini Nano，Chrome 會為 AI 功能自行下載，刪除後還會重新下載。",
+  "insight.chromeai.confirmTitle": "移除 Chrome 的 AI 模型（{0}）？",
+  "insight.chromeai.confirmBody": "JunkCleanup 也會設定 Chrome 自己的政策，使其不再下載該模型。Chrome 的本機 AI 功能將停止運作；之後請重新啟動 Chrome。",
+  "insight.chromeai.notRemoved": "未能移除 Chrome 的 AI 模型",
+  "space.chromeai.name": "Chrome 本機 AI 模型",
+  "space.chromeai.desc": "Chrome 為內建 AI 功能下載的 Gemini Nano。請先在 chrome://settings/ai 關閉這些功能，否則 Chrome 會重新下載。",
+  "insight.remove": "移除…",
+  "insight.chromeai.removedNoPolicy": "已移除 {0}。Chrome 可能會重新下載：請在 chrome://settings/ai 關閉其 AI 功能。",
+  "insight.chromeai.confirmBodyPlain": "若 chrome://settings/ai 中的 AI 功能仍開啟，Chrome 會重新下載。之後請重新啟動 Chrome。"
 }

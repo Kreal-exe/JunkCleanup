@@ -321,7 +321,7 @@
   "disk.clean": "Pulisci",
   "disk.seg.System": "Sistema e altro",
   "disk.seg.Apps": "App e dati delle app",
-  "disk.seg.Caches": "Cache pulibili",
+  "disk.seg.Caches": "Cache",
   "disk.seg.Developer": "Strumenti di sviluppo",
   "disk.seg.Models": "Modelli di IA",
   "disk.seg.VirtualMachines": "Macchine virtuali",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Chiedi prima di pulire",
   "settings.confirmClean.desc": "Mostra quanto e quanti file verranno rimossi prima di eliminare qualcosa.",
   "target.dev.vmimages.name": "Immagini VM scaricate",
-  "target.dev.vmimages.desc": "Immagini disco scaricate da Lima e Colima per creare macchine virtuali. Riscaricate quando una nuova macchina ne ha bisogno."
+  "target.dev.vmimages.desc": "Immagini disco scaricate da Lima e Colima per creare macchine virtuali. Riscaricate quando una nuova macchina ne ha bisogno.",
+  "disk.cleanableNow": "{0} pulibili ora",
+  "disk.nothingNow": "Niente da pulire ora: il resto è stato usato nelle ultime {0} ore o è tenuto apposta",
+  "disk.nothingToClean": "Niente da pulire per ora: questi file sono stati usati nelle ultime {0} ore o i loro obiettivi li tengono. Diventeranno pulibili invecchiando.",
+  "insight.chromeai.title": "Modello IA integrato di Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, che Chrome scarica da solo per le funzioni IA e riscarica se eliminato.",
+  "insight.chromeai.confirmTitle": "Rimuovere il modello IA di Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup imposta anche il criterio di Chrome che gli impedisce di riscaricarlo. Le funzioni IA locali di Chrome smettono di funzionare; riavvia Chrome dopo.",
+  "insight.chromeai.notRemoved": "Il modello IA di Chrome non è stato rimosso",
+  "space.chromeai.name": "Modello IA locale di Chrome",
+  "space.chromeai.desc": "Gemini Nano, che Chrome scarica per le sue funzioni IA. Disattivale prima in chrome://settings/ai, altrimenti Chrome lo riscarica.",
+  "insight.remove": "Rimuovi…",
+  "insight.chromeai.removedNoPolicy": "{0} rimossi. Chrome potrebbe riscaricarlo: disattiva le funzioni IA in chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome lo riscarica se le funzioni IA sono attive in chrome://settings/ai. Riavvia Chrome dopo."
 }

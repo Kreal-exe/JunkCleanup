@@ -321,7 +321,7 @@
   "disk.clean": "Bersihkan",
   "disk.seg.System": "Sistem dan lainnya",
   "disk.seg.Apps": "Aplikasi dan datanya",
-  "disk.seg.Caches": "Cache yang bisa dibersihkan",
+  "disk.seg.Caches": "Cache",
   "disk.seg.Developer": "Alat pengembang",
   "disk.seg.Models": "Model AI",
   "disk.seg.VirtualMachines": "Mesin virtual",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Tanya sebelum membersihkan",
   "settings.confirmClean.desc": "Tampilkan berapa besar dan berapa berkas yang akan dihapus sebelum menghapus apa pun.",
   "target.dev.vmimages.name": "Unduhan image VM",
-  "target.dev.vmimages.desc": "Image disk yang diunduh Lima dan Colima untuk membuat mesin virtual. Diunduh lagi saat mesin baru membutuhkannya."
+  "target.dev.vmimages.desc": "Image disk yang diunduh Lima dan Colima untuk membuat mesin virtual. Diunduh lagi saat mesin baru membutuhkannya.",
+  "disk.cleanableNow": "{0} dapat dibersihkan sekarang",
+  "disk.nothingNow": "Tidak ada yang dibersihkan sekarang: sisanya dipakai dalam {0} jam terakhir atau sengaja disimpan",
+  "disk.nothingToClean": "Tidak ada yang dibersihkan sekarang: file ini dipakai dalam {0} jam terakhir atau targetnya menyimpannya. File akan dapat dibersihkan seiring waktu.",
+  "insight.chromeai.title": "Model AI bawaan Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano yang diunduh Chrome sendiri untuk fitur AI dan diunduh lagi jika dihapus.",
+  "insight.chromeai.confirmTitle": "Hapus model AI Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup juga mengatur kebijakan Chrome agar tidak mengunduh model lagi. Fitur AI lokal Chrome berhenti bekerja; mulai ulang Chrome setelahnya.",
+  "insight.chromeai.notRemoved": "Model AI Chrome tidak dihapus",
+  "space.chromeai.name": "Model AI lokal Chrome",
+  "space.chromeai.desc": "Gemini Nano yang diunduh Chrome untuk fitur AI bawaannya. Matikan dulu di chrome://settings/ai, atau Chrome akan mengunduhnya lagi.",
+  "insight.remove": "Hapus…",
+  "insight.chromeai.removedNoPolicy": "{0} dihapus. Chrome bisa mengunduhnya lagi: matikan fitur AI di chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome mengunduhnya lagi selama fitur AI aktif di chrome://settings/ai. Mulai ulang Chrome setelahnya."
 }

@@ -321,7 +321,7 @@
   "disk.clean": "ล้าง",
   "disk.seg.System": "ระบบและอื่นๆ",
   "disk.seg.Apps": "แอปและข้อมูลแอป",
-  "disk.seg.Caches": "แคชที่ล้างได้",
+  "disk.seg.Caches": "แคช",
   "disk.seg.Developer": "เครื่องมือนักพัฒนา",
   "disk.seg.Models": "โมเดล AI",
   "disk.seg.VirtualMachines": "เครื่องเสมือน",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "ถามก่อนล้าง",
   "settings.confirmClean.desc": "แสดงขนาดและจำนวนไฟล์ที่จะถูกลบก่อนลบสิ่งใด",
   "target.dev.vmimages.name": "อิมเมจ VM ที่ดาวน์โหลด",
-  "target.dev.vmimages.desc": "อิมเมจดิสก์ที่ Lima และ Colima ดาวน์โหลดเพื่อสร้างเครื่องเสมือน จะดาวน์โหลดใหม่เมื่อเครื่องใหม่ต้องใช้"
+  "target.dev.vmimages.desc": "อิมเมจดิสก์ที่ Lima และ Colima ดาวน์โหลดเพื่อสร้างเครื่องเสมือน จะดาวน์โหลดใหม่เมื่อเครื่องใหม่ต้องใช้",
+  "disk.cleanableNow": "ล้างได้ตอนนี้ {0}",
+  "disk.nothingNow": "ตอนนี้ไม่มีอะไรให้ล้าง: ที่เหลือถูกใช้ใน {0} ชม. ที่ผ่านมาหรือเก็บไว้โดยตั้งใจ",
+  "disk.nothingToClean": "ตอนนี้ไม่มีอะไรให้ล้าง: ไฟล์เหล่านี้ถูกใช้ใน {0} ชั่วโมงที่ผ่านมาหรือเป้าหมายเก็บไว้ จะล้างได้เมื่อเก่าลง",
+  "insight.chromeai.title": "โมเดล AI ในตัวของ Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano ที่ Chrome ดาวน์โหลดเองสำหรับฟีเจอร์ AI และดาวน์โหลดใหม่เมื่อถูกลบ",
+  "insight.chromeai.confirmTitle": "ลบโมเดล AI ของ Chrome ({0}) ไหม",
+  "insight.chromeai.confirmBody": "JunkCleanup จะตั้งนโยบายของ Chrome ไม่ให้ดาวน์โหลดโมเดลอีก ฟีเจอร์ AI ในเครื่องของ Chrome จะใช้ไม่ได้ จากนั้นให้เปิด Chrome ใหม่",
+  "insight.chromeai.notRemoved": "ไม่ได้ลบโมเดล AI ของ Chrome",
+  "space.chromeai.name": "โมเดล AI ในเครื่องของ Chrome",
+  "space.chromeai.desc": "Gemini Nano ที่ Chrome ดาวน์โหลดสำหรับฟีเจอร์ AI ปิดฟีเจอร์ใน chrome://settings/ai ก่อน ไม่อย่างนั้น Chrome จะดาวน์โหลดใหม่",
+  "insight.remove": "ลบ…",
+  "insight.chromeai.removedNoPolicy": "ลบ {0} แล้ว Chrome อาจดาวน์โหลดใหม่: ปิดฟีเจอร์ AI ใน chrome://settings/ai",
+  "insight.chromeai.confirmBodyPlain": "Chrome จะดาวน์โหลดใหม่ถ้าฟีเจอร์ AI ใน chrome://settings/ai ยังเปิดอยู่ จากนั้นเปิด Chrome ใหม่"
 }

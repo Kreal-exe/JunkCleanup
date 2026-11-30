@@ -111,6 +111,31 @@ public sealed partial class SpaceItemVm : ObservableObject
     public string SafeText => Loc.Format("disk.safe", ByteFormatter.Format(SafeBytes));
     public bool HasCommand => Entry.Command is not null;
     public bool IsCleanable => Entry.Id == "caches" || Entry.TargetId is not null;
+
+    /// <summary>What the cleaner frees now for a target (null id: every cache); null while its numbers are not current.</summary>
+    public static Func<string?, long?>? CleanableNowSource { get; set; }
+    /// <summary>The folders hold more than a clean takes (files used lately, targets kept on purpose): the row says what
+    /// Clean frees now, and offers no Clean that would free nothing.</summary>
+    private long? CleanNowBytes => IsCleanable ? CleanableNowSource?.Invoke(Entry.Id == "caches" ? null : Entry.TargetId) : null;
+    public bool ShowClean => IsCleanable && CleanNowBytes != 0;
+    public bool HasCleanNow => CleanNowBytes is { } now && (now > 0 || Bytes > 0);
+    public bool CleanNowIsZero => CleanNowBytes == 0;
+    public string CleanNowText => CleanNowBytes is { } now
+        ? now > 0 ? Loc.Format("disk.cleanableNow", ByteFormatter.Format(now)) : Loc.Format("disk.nothingNow", CCHours())
+        : string.Empty;
+    /// <summary>The age filter, in hours, for the "nothing now" line.</summary>
+    public static Func<int>? RecentHoursSource { get; set; }
+    private static int CCHours() => RecentHoursSource?.Invoke() ?? 24;
+
+    public void RefreshCleanable()
+    {
+        if (!IsCleanable && Children.Count == 0) return;
+        OnPropertyChanged(nameof(ShowClean));
+        OnPropertyChanged(nameof(HasCleanNow));
+        OnPropertyChanged(nameof(CleanNowIsZero));
+        OnPropertyChanged(nameof(CleanNowText));
+        foreach (var c in Children) c.RefreshCleanable();
+    }
     public bool CanReveal => Entry.Paths.Count > 0 && (Directory.Exists(Entry.Path) || File.Exists(Entry.Path));
 
     [ObservableProperty] private long _bytes;
@@ -177,7 +202,7 @@ public sealed partial class DiskViewModel : ObservableObject
     public event Action<string, string, long>? Removed;
 
     /// <summary>The cache entry's "Clean" button: the cleaner owns those folders.</summary>
-    public event Action? CleanRequested;
+    public event Action<string?>? CleanRequested;
 
     public ObservableCollection<SegmentVm> Segments { get; } = [];
     public ObservableCollection<SpaceItemVm> Items { get; } = [];
@@ -314,7 +339,13 @@ public sealed partial class DiskViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Clean() => CleanRequested?.Invoke();
+    private void Clean(SpaceItemVm? item) => CleanRequested?.Invoke(item is null || item.Entry.Id == "caches" ? null : item.Entry.TargetId);
+
+    /// <summary>The cleaner's numbers changed: the cache rows say again what Clean frees now.</summary>
+    public void RefreshCleanable()
+    {
+        foreach (var item in Items) item.RefreshCleanable();
+    }
 
     [RelayCommand]
     private void AskDelete(SpaceItemVm item)

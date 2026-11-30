@@ -37,6 +37,8 @@ public static class SpaceCatalog
         },
         new() { Id = "huggingface", Segment = SpaceSegment.Models, Glyph = GBrain, Paths = [@"%USERPROFILE%\.cache\huggingface\hub"], Risk = SpaceRisk.Careful, ListKind = "model" },
         new() { Id = "ollama", Segment = SpaceSegment.Models, Glyph = GBrain, Paths = [@"%USERPROFILE%\.ollama\models"], Risk = SpaceRisk.Careful, Command = "ollama rm <model>" },
+        // Chrome's on-device AI model (Gemini Nano, about 4 GB); Chrome downloads it again unless its AI features are off.
+        new() { Id = "chromeai", Segment = SpaceSegment.Models, Glyph = GBrain, Paths = [@"%LOCALAPPDATA%\Google\Chrome\User Data\OptGuideOnDeviceModel"], Risk = SpaceRisk.Moderate },
         new() { Id = "lmstudio", Segment = SpaceSegment.Models, Glyph = GBrain, Paths = [@"%USERPROFILE%\.lmstudio\models", @"%USERPROFILE%\.cache\lm-studio\models"], Risk = SpaceRisk.Careful, ListKind = "model" },
 
         // ── emulators, virtual machines, containers ──

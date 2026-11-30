@@ -321,7 +321,7 @@
   "disk.clean": "Очистити",
   "disk.seg.System": "Система та інше",
   "disk.seg.Apps": "Застосунки та їхні дані",
-  "disk.seg.Caches": "Кеші, які можна очистити",
+  "disk.seg.Caches": "Кеші",
   "disk.seg.Developer": "Інструменти розробника",
   "disk.seg.Models": "ШІ-моделі",
   "disk.seg.VirtualMachines": "Віртуальні машини",
@@ -394,5 +394,18 @@
   "settings.confirmClean": "Питати перед очищенням",
   "settings.confirmClean.desc": "Показувати, скільки і скільки файлів буде видалено, перш ніж щось видаляти.",
   "target.dev.vmimages.name": "Завантажені образи ВМ",
-  "target.dev.vmimages.desc": "Образи дисків, завантажені Lima і Colima для створення віртуальних машин. Завантажуються знову, коли знадобляться новій машині."
+  "target.dev.vmimages.desc": "Образи дисків, завантажені Lima і Colima для створення віртуальних машин. Завантажуються знову, коли знадобляться новій машині.",
+  "disk.cleanableNow": "{0} можна очистити зараз",
+  "disk.nothingNow": "Зараз нічого очищати: решта використовувалась за останні {0} год або залишена навмисно",
+  "disk.nothingToClean": "Зараз нічого очищати: ці файли використовувались за останні {0} год або їхні цілі їх залишають. Їх можна буде очистити, коли вони застаріють.",
+  "insight.chromeai.title": "Вбудована ШІ-модель Chrome",
+  "insight.chromeai.detail": "{0}: Gemini Nano, яку Chrome сам завантажує для ШІ-функцій і завантажує знову після видалення.",
+  "insight.chromeai.confirmTitle": "Видалити ШІ-модель Chrome ({0})?",
+  "insight.chromeai.confirmBody": "JunkCleanup також увімкне власну політику Chrome, щоб він не завантажував модель знову. Локальні ШІ-функції Chrome перестануть працювати; потім перезапустіть Chrome.",
+  "insight.chromeai.notRemoved": "ШІ-модель Chrome не видалено",
+  "space.chromeai.name": "ШІ-модель Chrome на пристрої",
+  "space.chromeai.desc": "Gemini Nano, яку Chrome завантажує для вбудованих ШІ-функцій. Спершу вимкніть їх у chrome://settings/ai, інакше Chrome завантажить її знову.",
+  "insight.remove": "Видалити…",
+  "insight.chromeai.removedNoPolicy": "Видалено {0}. Chrome може завантажити її знову: вимкніть ШІ-функції в chrome://settings/ai.",
+  "insight.chromeai.confirmBodyPlain": "Chrome завантажить її знову, якщо не вимкнути ШІ-функції в chrome://settings/ai. Потім перезапустіть Chrome."
 }
